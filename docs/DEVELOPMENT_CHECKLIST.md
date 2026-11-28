@@ -1,0 +1,112 @@
+# SewaConnect — Development Checklist
+
+Legend: `[ ]` todo · `[x]` done · `[~]` partial / deferred with reason.
+
+## Definition of done (per feature)
+UI · backend works · data persists · authorisation enforced (server and database) · Zod validation · loading, empty, and error states · mobile layout checked at 360 px · tests written and **executed** · docs updated · typecheck and lint clean.
+
+## Phase 0 — Audit and planning
+- [x] Inspect repository (empty, greenfield)
+- [x] Confirm toolchain (Node 22, pnpm 10, Docker, psql)
+- [x] PROJECT_PLAN.md · ARCHITECTURE.md · DATABASE_DESIGN.md · API_DESIGN.md · SECURITY.md · DEVELOPMENT_CHECKLIST.md
+- [ ] **Owner approval of the plan and decisions D-1 to D-10**
+
+## Phase 1 — Design system and foundation
+- [ ] `create-next-app` (TypeScript strict, App Router, `src/`, Tailwind v4, ESLint), pnpm
+- [ ] `tsconfig` strictness: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`
+- [ ] Prettier and Tailwind plugin, lint rules (no-restricted-imports for the admin client, no-console, no dangerouslySetInnerHTML)
+- [ ] `src/config/env.ts` Zod env validation and `.env.example`
+- [ ] Design tokens in `globals.css` `@theme` (colours from the brand palette, radii, shadows, spacing, typography scale)
+- [ ] Fonts: Geist and Noto Sans Devanagari via `next/font`
+- [ ] shadcn/ui init and components: button, input, textarea, select, combobox, checkbox, radio, switch, label, form, card, badge, dialog, alert-dialog, sheet, dropdown, tabs, table, pagination, skeleton, sonner, tooltip, avatar, breadcrumb, sidebar, calendar, popover, separator, progress, chart
+- [ ] Shared: `EmptyState`, `ErrorState`, `PageHeader`, `DataTable` (server-paginated), `FilterBar`, `StatusBadge`, `VerificationBadge`, `ConfirmDialog`, `Stepper`, `FileDropzone`
+- [ ] Layouts: public (header, mobile nav, footer), customer, provider, admin (sidebar with 17 items, topbar, breadcrumbs)
+- [ ] `next-intl` setup (en)
+- [ ] Vitest, RTL, and Playwright configured; first smoke tests
+- [ ] GitHub Actions CI: install, typecheck, lint, unit, build
+- [ ] `/dev/components` gallery (dev only, excluded in production)
+
+## Phase 2 — Database and authentication
+- [ ] `supabase init`, local stack running
+- [ ] Migrations in the order of DATABASE_DESIGN §9
+- [ ] Helper functions (`has_role`, `has_permission`, `is_active_user`), `set_updated_at`, append-only triggers
+- [ ] RLS policies for every table; storage buckets and policies
+- [ ] Booking tables, exclusion constraint, and the `booking_transitions` reference
+- [ ] Core RPCs (booking, verification, roles, settings) and audit writes
+- [ ] Custom access token hook (roles claim)
+- [ ] Seed: provinces, districts, sample local levels, categories, demo data (`is_demo`)
+- [ ] Generated types committed; CI drift check
+- [ ] Auth flows: register (customer or provider), login, verify email, forgot and reset, logout, callback
+- [ ] `requireUser`, `requireRole`, `requirePermission`, `requireAal2` helpers
+- [ ] Staff MFA enrolment and challenge pages
+- [ ] `bootstrap:super-admin` script and docs
+- [ ] pgTAP: RLS isolation (S4, S5, S6, S9, S11, S12) **passing**
+
+## Phase 3 — Public website
+- [ ] Home (hero search, categories, featured, how it works, why, locations, recent, become a provider, FAQ, footer)
+- [ ] `/services`, `/services/[slug]` (filters and sorts in the URL)
+- [ ] `/search` (database-side filtering and pagination, loading, empty, and error states)
+- [ ] `/providers/[slug]` (scoped badges, reviews, services, areas, availability summary, Request Service)
+- [ ] Static pages: about, contact (working form), how-it-works, become-a-provider, faq, privacy, terms, provider and customer guidelines
+- [ ] Metadata, canonical URLs, `sitemap.ts`, `robots.ts`, OG images, accurate JSON-LD
+- [ ] Lighthouse mobile checks
+
+## Phase 4 — Provider system
+- [ ] Provider registration
+- [ ] 7-step onboarding with save-draft and progress
+- [ ] Verification application, document upload pipeline, submit, respond to info requests, status view
+- [ ] Services CRUD (pricing types, portfolio), activation
+- [ ] Availability (weekly, breaks, unavailable periods, leave)
+- [ ] Provider dashboard (real counts, profile completion, verification status)
+- [ ] Profile settings (identity-field change triggers re-review)
+- [ ] Integration tests
+
+## Phase 5 — Customer system
+- [ ] Customer dashboard
+- [ ] Booking request form (validation, no past dates, "this is a request" notice, attachments) and confirmation page
+- [ ] Bookings list (tabs) and detail (timeline, quotes, messages, actions)
+- [ ] Confirm completion or dispute
+- [ ] Review submission and reporting
+- [ ] Complaint submission and thread
+- [ ] Notifications page and bell (realtime)
+- [ ] Profile (name, phone, avatar, location, password, account status, deletion request)
+- [ ] Integration tests
+
+## Phase 6 — Admin panel
+- [ ] Dashboard: 13 stat cards and 6 charts from real queries
+- [ ] Customers · Providers · Verifications (document viewer, per-credential review, decisions)
+- [ ] Categories (CRUD, reorder, image, subcategories) · Services moderation
+- [ ] Bookings (filters, timeline, notes, intervention) · Reviews moderation · Complaints workflow
+- [ ] Locations · Payments (records) · Promotions · Notifications and announcements
+- [ ] Reports and CSV export · Admin users, invitations, roles, permissions · Audit logs · Settings
+- [ ] Authorisation matrix test (every route × every role)
+
+## Phase 7 — Booking engine and notifications
+- [ ] Transition service UI wiring for every action
+- [ ] Availability re-validation on accept and reschedule
+- [ ] Concurrency test S10 **passing**
+- [ ] Completion workflow and D-3 fallback
+- [ ] Outbox worker, Resend templates, retries, delivery status, preferences
+- [ ] Unit tests: transitions table parity (SQL ↔ TS), availability, review eligibility, pricing
+
+## Phase 8 — Testing and security
+- [ ] Full E2E: customer, provider, and admin journeys (from the brief)
+- [ ] Security tests S1–S18
+- [ ] Mobile viewport E2E (Pixel 7, iPhone 14)
+- [ ] Accessibility (axe) on key pages
+- [ ] Supabase Security Advisor clean; dependency audit clean
+- [ ] Fix all critical and high findings
+
+## Phase 9 — Deployment
+- [ ] DEPLOYMENT.md · PRODUCTION_CHECKLIST.md · BACKUP_AND_RECOVERY.md
+- [ ] Supabase production project (region closest to Nepal, e.g. ap-south-1), PITR
+- [ ] Vercel project, env vars, cron, domain, HTTPS
+- [ ] Sentry, uptime check on `/api/health`
+- [ ] Production smoke tests
+- [ ] **Explicit production configuration review with owner**
+
+## Phase 10 — Pilot launch
+- [ ] Provider onboarding playbook and verification SOP for staff
+- [ ] Complaint SOP
+- [ ] Analytics (privacy-respecting) and feedback channel
+- [ ] Release checklist (master prompt §24, criteria 1–18) all passing
