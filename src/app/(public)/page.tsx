@@ -14,23 +14,142 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FaqList, type FaqItem } from "@/components/content/faq-list";
+import { CategoryCard } from "@/components/discovery/category-card";
+import { ProviderGrid } from "@/components/discovery/provider-card";
+import { SearchBar } from "@/components/discovery/search-bar";
 import type { CredentialType } from "@/lib/domain/status";
+import {
+  getFeaturedProviders,
+  getPopularLocations,
+  getPublicCategories,
+  searchProviders,
+} from "@/server/data/providers";
 
 /*
- * Phase 1 homepage: static, truthful content only.
- * Database-driven sections (categories, featured and recent providers,
- * popular locations, FAQ) are added in Phase 3.
+ * Homepage. Every dynamic section is read from the database and hidden when
+ * there is nothing real to show (no placeholder providers, ratings or
+ * testimonials). Testimonials are intentionally absent until genuine ones exist.
  */
 export default function HomePage() {
   return (
     <>
       <Hero />
+      <PopularCategories />
+      <ProviderShowcase />
       <HowItWorks />
       <WhySewaConnect />
+      <PopularLocationsSection />
       <ProviderCta />
+      <HomeFaq />
     </>
+  );
+}
+
+async function PopularCategories() {
+  const categories = await getPublicCategories();
+  if (categories.length === 0) return null;
+  return (
+    <section className="container-page py-16 sm:py-20" aria-labelledby="categories-title">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <SectionHeading
+          id="categories-title"
+          title="Popular services"
+          subtitle="Browse by the kind of help you need."
+        />
+        <Button asChild variant="outline">
+          <Link href="/services">All services</Link>
+        </Button>
+      </div>
+      <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+        {categories.slice(0, 12).map((c) => (
+          <li key={c.slug}>
+            <CategoryCard category={c} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Featured professionals when admins have featured any; otherwise recently approved ones. */
+async function ProviderShowcase() {
+  const featured = await getFeaturedProviders(6);
+  const providers = featured.length
+    ? featured
+    : (await searchProviders({ sort: "newest", verified: false }, 6)).providers;
+  if (providers.length === 0) return null;
+  return (
+    <section className="border-y bg-secondary" aria-labelledby="showcase-title">
+      <div className="container-page py-16 sm:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            id="showcase-title"
+            title={featured.length ? "Featured professionals" : "Recently added professionals"}
+            subtitle="Every professional listed here has been approved by our team."
+          />
+          <Button asChild variant="outline">
+            <Link href="/search">Find professionals</Link>
+          </Button>
+        </div>
+        <div className="mt-10">
+          <ProviderGrid providers={providers} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+async function PopularLocationsSection() {
+  const locations = await getPopularLocations(8);
+  if (locations.length === 0) return null;
+  return (
+    <section className="container-page py-16 sm:py-20" aria-labelledby="locations-title">
+      <SectionHeading
+        id="locations-title"
+        title="Popular locations"
+        subtitle="Districts with the most professionals on SewaConnect."
+      />
+      <ul className="mt-8 flex flex-wrap gap-2">
+        {locations.map((l) => (
+          <li key={l.districtId}>
+            <Link
+              href={`/search?district=${l.districtId}`}
+              className="inline-flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm transition-colors hover:border-primary/40 hover:bg-primary-subtle/40"
+            >
+              <MapPin className="size-4 text-primary" aria-hidden="true" />
+              <span className="font-medium">{l.name}</span>
+              <span className="text-muted-foreground">{l.providerCount}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function HomeFaq() {
+  const t = useTranslations("faq");
+  const items = (t.raw("items") as FaqItem[]).slice(0, 5);
+  return (
+    <section className="container-page pb-16 sm:pb-24" aria-labelledby="faq-title">
+      <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
+        <div>
+          <SectionHeading
+            id="faq-title"
+            title="Questions, answered"
+            subtitle="What to expect when you use SewaConnect."
+          />
+          <Button asChild variant="link" className="mt-2 h-auto px-0">
+            <Link href="/faq">
+              All questions
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
+        <FaqList items={items} />
+      </div>
+    </section>
   );
 }
 
@@ -49,50 +168,7 @@ function Hero() {
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">{t("heroSubtitle")}</p>
 
-          <form
-            action="/search"
-            method="get"
-            role="search"
-            className="mt-8 grid gap-2 rounded-2xl bg-background p-2 shadow-md ring-1 ring-border sm:grid-cols-[1.3fr_1fr_auto]"
-          >
-            <div className="relative">
-              <Label htmlFor="hero-q" className="sr-only">
-                {t("searchServiceLabel")}
-              </Label>
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                id="hero-q"
-                name="q"
-                placeholder={t("searchServicePlaceholder")}
-                className="h-12 border-0 pl-9 shadow-none focus-visible:ring-0 md:text-base"
-                autoComplete="off"
-                maxLength={100}
-              />
-            </div>
-            <div className="relative sm:border-l">
-              <Label htmlFor="hero-location" className="sr-only">
-                {t("searchLocationLabel")}
-              </Label>
-              <MapPin
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                id="hero-location"
-                name="location"
-                placeholder={t("searchLocationPlaceholder")}
-                className="h-12 border-0 pl-9 shadow-none focus-visible:ring-0 md:text-base"
-                autoComplete="off"
-                maxLength={100}
-              />
-            </div>
-            <Button type="submit" size="lg" className="h-12 px-6">
-              {t("searchButton")}
-            </Button>
-          </form>
+          <SearchBar className="mt-8 shadow-md" size="lg" />
 
           <div className="mt-6">
             <Button asChild variant="link" className="h-auto px-0">

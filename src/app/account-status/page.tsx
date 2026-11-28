@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/shared/auth-card";
 import { Logo } from "@/components/shared/logo";
-import { Button } from "@/components/ui/button";
-import { signOutAction } from "@/features/auth/actions";
+import { buttonVariants } from "@/components/ui/button";
+import { SignOutButton } from "@/components/dashboard/sign-out-button";
 import { homePathForRoles } from "@/lib/auth/redirects";
 import { getSessionUser } from "@/server/auth/session";
 
@@ -35,11 +35,11 @@ async function StatusContent() {
           : "This account is scheduled for deletion or has been closed."
       }
     >
-      <form action={signOutAction}>
-        <Button type="submit" variant="outline" size="lg" className="w-full">
-          Log out
-        </Button>
-      </form>
+      <SignOutButton
+        className={buttonVariants({ variant: "outline", size: "lg", className: "w-full" })}
+      >
+        Log out
+      </SignOutButton>
     </AuthCard>
   );
 }

@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -14,21 +12,17 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { publicNav } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
-import { cn } from "@/lib/utils";
-import { isActivePath } from "./nav-links";
+import { MobileNavLinks } from "./nav-links";
 
 export function MobileNav({ account }: { account: React.ReactNode }) {
-  const t = useTranslations();
-  const tNav = useTranslations("nav");
-  const pathname = usePathname();
+  const t = useTranslations("common");
   const [open, setOpen] = useState(false);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t("common.openMenu")}>
+        <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t("openMenu")}>
           <Menu />
         </Button>
       </SheetTrigger>
@@ -38,26 +32,7 @@ export function MobileNav({ account }: { account: React.ReactNode }) {
           <SheetDescription className="sr-only">{siteConfig.tagline}</SheetDescription>
         </SheetHeader>
         <nav className="flex-1 overflow-y-auto p-2">
-          <ul className="space-y-1">
-            {publicNav.map((item) => {
-              const active = isActivePath(pathname, item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex h-11 items-center rounded-lg px-3 text-[0.95rem] font-medium",
-                      active ? "bg-primary-subtle text-primary" : "text-foreground hover:bg-muted",
-                    )}
-                  >
-                    {tNav(item.key)}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <MobileNavLinks onNavigate={() => setOpen(false)} />
         </nav>
         <div className="grid gap-2 border-t p-4">{account}</div>
       </SheetContent>

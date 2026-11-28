@@ -23,6 +23,14 @@ import { checkRateLimit, clientIp } from "@/server/ratelimit";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 import { fieldErrors, type ActionResult } from "./action-result";
 
+/*
+ * AUTH_CHANGE: actions that change who is signed in (sign-in, sign-out,
+ * password change, MFA step-up) return a destination instead of calling
+ * redirect(). The client then does a full page load, which discards the
+ * client router cache so no page rendered for the previous session (signed
+ * out, or a different user) can be replayed.
+ */
+
 const TERMS_VERSION = "2026-11-draft";
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 const RATE_LIMITED = "Too many attempts. Please wait a few minutes and try again.";
@@ -72,7 +80,9 @@ async function currentRoles(): Promise<AppRole[]> {
   );
 }
 
-export async function signInAction(input: SignInInput): Promise<ActionResult> {
+export async function signInAction(
+  input: SignInInput,
+): Promise<ActionResult<{ redirectTo: string }>> {
   const parsed = signInSchema.safeParse(input);
   if (!parsed.success)
     return {
@@ -106,7 +116,8 @@ export async function signInAction(input: SignInInput): Promise<ActionResult> {
     requested && !(requested.startsWith("/admin") && !roles.some(isStaffRole))
       ? requested
       : homePathForRoles(roles);
-  redirect(target);
+  // The client performs a full page load to this path (see AUTH_CHANGE note below).
+  return { ok: true, data: { redirectTo: target } };
 }
 
 export async function signUpCustomerAction(input: CustomerSignUpInput): Promise<ActionResult> {
@@ -222,7 +233,9 @@ export async function requestPasswordResetAction(
   return { ok: true };
 }
 
-export async function updatePasswordAction(input: ResetPasswordInput): Promise<ActionResult> {
+export async function updatePasswordAction(
+  input: ResetPasswordInput,
+): Promise<ActionResult<{ redirectTo: string }>> {
   const parsed = resetPasswordSchema.safeParse(input);
   if (!parsed.success)
     return {
@@ -248,13 +261,13 @@ export async function updatePasswordAction(input: ResetPasswordInput): Promise<A
   }
   // End other sessions after a password change.
   await supabase.auth.signOut({ scope: "others" });
-  redirect(homePathForRoles(await currentRoles()));
+  return { ok: true, data: { redirectTo: homePathForRoles(await currentRoles()) } };
 }
 
-export async function signOutAction(): Promise<void> {
+export async function signOutAction(): Promise<ActionResult<{ redirectTo: string }>> {
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut({ scope: "local" });
-  redirect("/");
+  return { ok: true, data: { redirectTo: "/" } };
 }
 
 // ---------------------------------------------------------------------------
@@ -300,7 +313,7 @@ export async function startTotpEnrolmentAction(): Promise<ActionResult<TotpEnrol
 export async function verifyTotpAction(input: {
   factorId: string;
   code: string;
-}): Promise<ActionResult> {
+}): Promise<ActionResult<{ redirectTo: string }>> {
   const user = await requireStaffAal1();
   if (!user) return { ok: false, message: "You don't have permission to do that." };
   const parsed = totpCodeSchema.safeParse(input);
@@ -322,5 +335,5 @@ export async function verifyTotpAction(input: {
       ok: false,
       message: "That code didn't work. Check your authenticator app and try again.",
     };
-  redirect("/admin/dashboard");
+  return { ok: true, data: { redirectTo: "/admin/dashboard" } };
 }

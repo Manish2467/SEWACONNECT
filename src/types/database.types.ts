@@ -2909,10 +2909,34 @@ export type Database = {
       has_role: { Args: { p_role: Database["public"]["Enums"]["app_role"] }; Returns: boolean };
       is_active_user: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean };
+      list_public_categories: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          description: string;
+          icon: string;
+          id: string;
+          image_path: string;
+          name_en: string;
+          name_ne: string;
+          provider_count: number;
+          slug: string;
+          sort_order: number;
+        }[];
+      };
       my_permissions: { Args: Record<PropertyKey, never>; Returns: string[] };
       my_roles: {
         Args: Record<PropertyKey, never>;
         Returns: Database["public"]["Enums"]["app_role"][];
+      };
+      popular_locations: {
+        Args: { p_limit?: number };
+        Returns: {
+          district_id: number;
+          district_name: string;
+          district_slug: string;
+          provider_count: number;
+          province_name: string;
+        }[];
       };
       post_booking_message: {
         Args: { p_body: string; p_booking_id: string; p_kind?: string };
@@ -2921,6 +2945,21 @@ export type Database = {
       propose_booking_quote: {
         Args: { p_amount: number; p_booking_id: string; p_notes: string };
         Returns: string;
+      };
+      public_provider_reviews: {
+        Args: { p_limit?: number; p_offset?: number; p_provider_id: string };
+        Returns: {
+          body: string;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          provider_replied_at: string;
+          provider_reply: string;
+          rating: number;
+          reviewer_name: string;
+          service_title: string;
+          total_count: number;
+        }[];
       };
       record_document_access: {
         Args: { p_document_id: string; p_request_id?: string };
@@ -2942,6 +2981,46 @@ export type Database = {
       respond_booking_quote: {
         Args: { p_accept: boolean; p_quote_id: string };
         Returns: undefined;
+      };
+      search_providers: {
+        Args: {
+          p_available_on?: string;
+          p_category_slug?: string;
+          p_district_id?: number;
+          p_limit?: number;
+          p_local_level_id?: number;
+          p_location?: string;
+          p_max_price?: number;
+          p_min_experience?: number;
+          p_min_price?: number;
+          p_min_rating?: number;
+          p_offset?: number;
+          p_province_id?: number;
+          p_q?: string;
+          p_sort?: string;
+          p_verified_only?: boolean;
+        };
+        Returns: {
+          accepting_bookings: boolean;
+          approved_at: string;
+          credential_types: Database["public"]["Enums"]["credential_type"][];
+          district_name: string;
+          has_quote_only_services: boolean;
+          headline: string;
+          id: string;
+          is_featured: boolean;
+          location_name: string;
+          photo_path: string;
+          primary_category: string;
+          public_name: string;
+          rating_avg: number;
+          rating_count: number;
+          slug: string;
+          starting_price: number;
+          starting_price_type: Database["public"]["Enums"]["pricing_type"];
+          total_count: number;
+          years_experience: number;
+        }[];
       };
       start_verification_application: { Args: Record<PropertyKey, never>; Returns: string };
       submit_verification_application: {

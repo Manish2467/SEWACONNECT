@@ -185,5 +185,46 @@
     "tooLarge": "{name} is larger than {size} MB.",
     "badType": "{name} is not an accepted file type.",
     "tooMany": "You can upload up to {max} files."
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "items": [
+      {
+        "q": "How does SewaConnect verify professionals?",
+        "a": "Before a professional can receive bookings, our team manually reviews the documents they submit, such as a government identity document and, where relevant, certificates. Each badge on a profile states exactly which check was completed and when. Verification is not a guarantee of safety, licensing or quality of work."
+      },
+      {
+        "q": "Is my booking confirmed when I submit a request?",
+        "a": "No. Submitting the form sends a request. The professional accepts it, declines it or suggests another time, and you are notified either way."
+      },
+      {
+        "q": "Do I need an account to browse?",
+        "a": "No. Anyone can search and view professional profiles. You need a free account to send a booking request, so the professional knows who they are working for."
+      },
+      {
+        "q": "Who sees my address and phone number?",
+        "a": "Only the professional you booked, and only after they accept your request. Your details are never shown on public pages."
+      },
+      {
+        "q": "How is the price decided?",
+        "a": "Professionals list their pricing: a fixed price, a starting price, an hourly rate, or a quote after inspection. The final price is agreed with the professional before work begins."
+      },
+      {
+        "q": "How do I pay?",
+        "a": "For now, you pay the professional directly as agreed. SewaConnect does not process online payments yet and will never ask for your card or wallet password."
+      },
+      {
+        "q": "Who can leave a review?",
+        "a": "Only customers whose booking was completed and confirmed. Each booking can be reviewed once, and SewaConnect does not write or edit reviews."
+      },
+      {
+        "q": "What if something goes wrong?",
+        "a": "You can raise a complaint about a booking from your account. Our team reviews every complaint and may contact both sides."
+      },
+      {
+        "q": "How do I become a provider?",
+        "a": "Create a provider account, complete your profile and submit your documents. Your profile becomes visible and bookable only after our team approves it."
+      }
+    ]
   }
 }

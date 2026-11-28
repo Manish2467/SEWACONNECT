@@ -9,6 +9,7 @@ import { TextField } from "@/components/forms/text-field";
 import { Button } from "@/components/ui/button";
 import { startTotpEnrolmentAction, verifyTotpAction, type TotpEnrolment } from "../actions";
 import { SubmitButton } from "./submit-button";
+import { navigateWithFullReload } from "./full-reload";
 import { useActionForm } from "./use-action-form";
 
 const codeSchema = z.object({
@@ -23,8 +24,10 @@ function CodeForm({ factorId, label }: { factorId: string; label: string }) {
     resolver: zodResolver(codeSchema),
     defaultValues: { code: "" },
   });
-  const { onSubmit, pending, formError } = useActionForm(form, (v) =>
-    verifyTotpAction({ factorId, code: v.code }),
+  const { onSubmit, pending, formError } = useActionForm(
+    form,
+    (v) => verifyTotpAction({ factorId, code: v.code }),
+    navigateWithFullReload,
   );
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">

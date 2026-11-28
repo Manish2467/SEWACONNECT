@@ -206,3 +206,16 @@ Default mapping: **MODERATOR** gets dashboard.read, customers.read, providers.re
 `propose_booking_quote`, `respond_booking_quote`, `post_booking_message`.
 
 The JSON endpoints in §3–§5 are built with their features (Phases 3–6) on top of these RPCs.
+
+## 9. Phase 3 implementation notes
+
+Public discovery is served by Server Components calling RPCs with the anonymous client. The same RPCs are callable over the REST API, and integration tests verify they expose no private fields:
+
+| RPC                       | Parameters                                                                                                                                                                                                     | Notes                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `search_providers`        | `p_q, p_category_slug, p_location, p_province_id, p_district_id, p_local_level_id, p_verified_only, p_min_rating, p_min_price, p_max_price, p_min_experience, p_available_on, p_sort, p_limit (≤50), p_offset` | ACTIVE providers only; returns card fields plus `total_count` |
+| `list_public_categories`  | none                                                                                                                                                                                                           | Active top-level categories with an accurate provider count   |
+| `public_provider_reviews` | `p_provider_id, p_limit, p_offset`                                                                                                                                                                             | ACTIVE reviews; reviewer shown as first name plus initial     |
+| `popular_locations`       | `p_limit`                                                                                                                                                                                                      | Districts by number of active providers                       |
+
+Server actions added: `createBookingRequestAction` (customers only) and `submitContactAction` (rate limited per IP, honeypot; stored by `src/server/services/contact.ts` with the service role).

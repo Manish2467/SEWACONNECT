@@ -4,7 +4,7 @@ _Find trusted people. Get things done._
 
 A local services discovery, provider verification and booking marketplace for Nepal.
 
-**Status:** Phase 2 (database and authentication) complete.
+**Status:** Phase 3 (public website) complete.
 
 ## Planning documents
 
@@ -44,7 +44,7 @@ pnpm check             # typecheck + lint + unit tests
 pnpm db:lint           # Supabase database advisor
 pnpm db:test           # pgTAP: RLS, RPCs, integrity
 pnpm test:integration  # Auth API, data leakage, concurrency, parity (needs db:start)
-pnpm build && pnpm test:e2e   # browser tests against the production build
+pnpm db:reset && pnpm build && pnpm test:e2e   # browser tests on a fresh seed, against the production build
 ```
 
 If Playwright can't download browsers, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chrome`.

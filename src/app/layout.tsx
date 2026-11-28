@@ -15,6 +15,8 @@ const devanagari = Noto_Sans_Devanagari({
   variable: "--font-devanagari",
   subsets: ["devanagari"],
   weight: ["400", "500", "600", "700"],
+  // Only needed for Nepali text; don't compete with first paint on every page.
+  preload: false,
 });
 
 export const metadata: Metadata = {

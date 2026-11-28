@@ -16,6 +16,7 @@ export const RATE_LIMITS = {
   signUp: { limit: 5, windowSeconds: 60 * 60 },
   passwordReset: { limit: 5, windowSeconds: 15 * 60 },
   mfaVerify: { limit: 10, windowSeconds: 15 * 60 },
+  contact: { limit: 3, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, Rule>;
 
 const memory = new Map<string, { count: number; resetAt: number }>();

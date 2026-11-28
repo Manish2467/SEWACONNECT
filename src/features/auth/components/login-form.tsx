@@ -9,6 +9,7 @@ import { TextField } from "@/components/forms/text-field";
 import { signInSchema, type SignInInput } from "@/lib/validation/auth";
 import { signInAction } from "../actions";
 import { SubmitButton } from "./submit-button";
+import { navigateWithFullReload } from "./full-reload";
 import { useActionForm } from "./use-action-form";
 
 const LINK_ERRORS: Record<string, string> = {
@@ -21,7 +22,11 @@ export function LoginForm({ defaultNext }: { defaultNext?: string }) {
     resolver: zodResolver(signInSchema),
     defaultValues: { email: "", password: "", next: params.get("next") ?? defaultNext ?? "" },
   });
-  const { onSubmit, pending, formError } = useActionForm(form, signInAction);
+  const { onSubmit, pending, formError } = useActionForm(
+    form,
+    signInAction,
+    navigateWithFullReload,
+  );
   const linkError = LINK_ERRORS[params.get("error") ?? ""];
 
   return (

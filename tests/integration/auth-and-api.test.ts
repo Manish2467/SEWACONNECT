@@ -91,3 +91,35 @@ describe("S7: public API exposes no private data", () => {
     expect(error?.code).toBe("42501");
   });
 });
+
+describe("S7: public discovery API", () => {
+  const anon = anonClient();
+  const PRIVATE = /email|phone|address|contact|customer_id|id_number|storage|full_name/;
+
+  it("search_providers returns only public card fields", async () => {
+    const { data, error } = await anon.rpc("search_providers", { p_limit: 50 });
+    expect(error).toBeNull();
+    expect(data!.length).toBeGreaterThan(0);
+    for (const row of data!) expect(Object.keys(row).join(",")).not.toMatch(PRIVATE);
+  });
+
+  it("public_provider_reviews masks reviewer identity", async () => {
+    const { data: providers } = await anon.rpc("search_providers", {
+      p_sort: "REVIEWS",
+      p_limit: 1,
+    });
+    const { data, error } = await anon.rpc("public_provider_reviews", {
+      p_provider_id: providers![0]!.id,
+    });
+    expect(error).toBeNull();
+    for (const row of data!) {
+      expect(Object.keys(row).join(",")).not.toMatch(PRIVATE);
+      expect(row.reviewer_name).toMatch(/^\S+( \S\.)?$/); // first name + optional initial
+    }
+  });
+
+  it("rejects oversized pages", async () => {
+    const { data } = await anon.rpc("search_providers", { p_limit: 10_000 });
+    expect(data!.length).toBeLessThanOrEqual(50);
+  });
+});

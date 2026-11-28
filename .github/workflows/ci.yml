@@ -56,7 +56,9 @@ jobs:
 
       - run: pnpm test:integration
 
-      # End-to-end against a production build
+      # End-to-end against a production build, on a freshly seeded database
+      # (integration tests leave their own fixtures behind).
+      - run: pnpm db:reset
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e

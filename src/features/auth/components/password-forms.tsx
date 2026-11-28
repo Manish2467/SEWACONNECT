@@ -13,6 +13,7 @@ import {
 } from "@/lib/validation/auth";
 import { requestPasswordResetAction, updatePasswordAction } from "../actions";
 import { SubmitButton } from "./submit-button";
+import { navigateWithFullReload } from "./full-reload";
 import { useActionForm } from "./use-action-form";
 
 export function ForgotPasswordForm() {
@@ -53,7 +54,11 @@ export function ResetPasswordForm() {
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { password: "", confirmPassword: "" },
   });
-  const { onSubmit, pending, formError } = useActionForm(form, updatePasswordAction);
+  const { onSubmit, pending, formError } = useActionForm(
+    form,
+    updatePasswordAction,
+    navigateWithFullReload,
+  );
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
       <FormAlert message={formError} />

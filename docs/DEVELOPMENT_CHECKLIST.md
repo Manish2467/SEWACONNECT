@@ -57,13 +57,18 @@ UI · backend works · data persists · authorisation enforced (server and datab
 
 ## Phase 3 — Public website
 
-- [ ] Home (hero search, categories, featured, how it works, why, locations, recent, become a provider, FAQ, footer)
-- [ ] `/services`, `/services/[slug]` (filters and sorts in the URL)
-- [ ] `/search` (database-side filtering and pagination, loading, empty, and error states)
-- [ ] `/providers/[slug]` (scoped badges, reviews, services, areas, availability summary, Request Service)
-- [ ] Static pages: about, contact (working form), how-it-works, become-a-provider, faq, privacy, terms, provider and customer guidelines
-- [ ] Metadata, canonical URLs, `sitemap.ts`, `robots.ts`, OG images, accurate JSON-LD
-- [ ] Lighthouse mobile checks
+- [x] Database-side discovery API (`search_providers`, `list_public_categories`, `public_provider_reviews`, `popular_locations`). Security invoker, so RLS applies; LIKE wildcards escaped; page size capped at 50
+- [x] Home: hero search, popular services (live counts), featured providers (only when admins feature someone; otherwise "recently added"), how it works, why, popular locations, provider CTA, FAQ, footer. No testimonials until genuine ones exist
+- [x] `/services` (instant filter), `/services/[slug]` (filters and sorts in the URL, prebuilt per category)
+- [x] `/search`: database-side filtering (text, location text and aliases, province, district, municipality, verified only, rating, price range, experience, works-on date), 4 sorts, link-based pagination, loading, empty and error states
+- [x] `/providers/[slug]`: scoped verification with dates and disclaimer, services and pricing, working hours (Nepal time), service areas, experience, portfolio, reviews (first name plus initial), Request Service. Demo profiles are labelled and `noindex`
+- [x] Booking request form (`/providers/[slug]/request`) via `create_booking_request`, and a confirmation page (`/customer/bookings/[id]`). Photo attachments come in Phase 5
+- [x] Static pages: about, contact (working, rate-limited, honeypot), how-it-works, become-a-provider, FAQ (FAQPage JSON-LD), provider and customer guidelines, terms, privacy (both marked as drafts pending legal review)
+- [x] Metadata, canonical URLs, `sitemap.xml` (excludes demo profiles), `robots.txt`, default OG image, LocalBusiness JSON-LD with `aggregateRating` only when real reviews exist
+- [x] Lighthouse mobile: accessibility 100, best practices 100 (96 on search because of a test fixture's missing image), SEO 100 on indexable pages. Performance 86–94 (the category page is about 87, below the 90 target; see Phase 8)
+- [x] Tests: pgTAP (16 new), integration (3 new), unit (12 new), E2E (discovery, booking request, content, contact, SEO)
+- [~] Unknown slugs render the not-found page with `noindex` but return HTTP 200 (streaming); see ARCHITECTURE §17
+- [~] Nepali translation of content pages: structure is in place (`src/content/<locale>`), translation pending
 
 ## Phase 4 — Provider system
 
@@ -108,6 +113,8 @@ UI · backend works · data persists · authorisation enforced (server and datab
 - [ ] Unit tests: transitions table parity (SQL ↔ TS), availability, review eligibility, pricing
 
 ## Phase 8 — Testing and security
+
+- [ ] Performance pass: reduce client JS on result pages (filter panel and Radix Select), aiming for Lighthouse ≥ 90 on category pages
 
 - [ ] Full E2E: customer, provider, and admin journeys (from the brief)
 - [ ] Security tests S1–S18
