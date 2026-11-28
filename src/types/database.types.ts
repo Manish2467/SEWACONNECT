@@ -2923,6 +2923,15 @@ export type Database = {
           sort_order: number;
         }[];
       };
+      my_bookings_overlapping: {
+        Args: { p_end: string; p_start: string };
+        Returns: {
+          booking_id: string;
+          reference: string;
+          requested_slot: unknown;
+          status: Database["public"]["Enums"]["booking_status"];
+        }[];
+      };
       my_permissions: { Args: Record<PropertyKey, never>; Returns: string[] };
       my_roles: {
         Args: Record<PropertyKey, never>;
@@ -3022,6 +3031,8 @@ export type Database = {
           years_experience: number;
         }[];
       };
+      set_provider_availability: { Args: { p_windows: Json }; Returns: number };
+      set_provider_service_areas: { Args: { p_local_level_ids: number[] }; Returns: number };
       start_verification_application: { Args: Record<PropertyKey, never>; Returns: string };
       submit_verification_application: {
         Args: { p_application_id: string; p_request_id?: string };

@@ -19,6 +19,8 @@ type LocationFieldsProps = {
   error?: string;
   label?: string;
   disabled?: boolean;
+  /** Pre-select the cascade when editing a saved location. */
+  initial?: { provinceId: number; districtId: number } | null;
 };
 
 /**

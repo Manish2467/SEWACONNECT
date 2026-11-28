@@ -44,3 +44,18 @@ export async function getLocalLevels(districtId: number): Promise<LocalLevelOpti
   if (error) throw new Error("Failed to load local levels");
   return data.map((l) => ({ id: l.id, name: l.name_en, type: l.type }));
 }
+
+/** Province and district of a local level (to pre-fill location pickers). */
+export async function getLocalLevelContext(
+  localLevelId: number | null | undefined,
+): Promise<{ provinceId: number; districtId: number } | null> {
+  if (!localLevelId) return null;
+  const supabase = createSupabasePublicClient();
+  const { data } = await supabase
+    .from("local_levels")
+    .select("district:districts(id, province_id)")
+    .eq("id", localLevelId)
+    .maybeSingle();
+  const d = data?.district as unknown as { id: number; province_id: number } | null;
+  return d ? { provinceId: d.province_id, districtId: d.id } : null;
+}

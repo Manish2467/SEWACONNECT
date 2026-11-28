@@ -72,14 +72,20 @@ UI · backend works · data persists · authorisation enforced (server and datab
 
 ## Phase 4 — Provider system
 
-- [ ] Provider registration
-- [ ] 7-step onboarding with save-draft and progress
-- [ ] Verification application, document upload pipeline, submit, respond to info requests, status view
-- [ ] Services CRUD (pricing types, portfolio), activation
-- [ ] Availability (weekly, breaks, unavailable periods, leave)
-- [ ] Provider dashboard (real counts, profile completion, verification status)
-- [ ] Profile settings (identity-field change triggers re-review)
-- [ ] Integration tests
+- [x] Provider registration (Phase 2), now leading into guided onboarding
+- [x] 7-step onboarding (personal, professional, services, locations, experience, documents, review) with a stepper, saved progress (`onboarding_step`) and resume via `/provider/onboarding`
+- [x] Verification application: identity and address details (only the last 4 ID characters stored), qualifications and references, document upload, submit, reply to information requests and resubmit, status page with history, new application after rejection or re-review
+- [x] Secure upload pipeline: signed upload to a private quarantine bucket, then server-side magic-byte check, size limit, image re-encode to WebP (EXIF/GPS stripped), move to the final bucket, then the database row. Disguised files are rejected
+- [x] Private document viewing via 60-second signed URLs: the owner directly, staff through the audited `record_document_access`, everyone else 404
+- [x] Services: create, edit, deactivate, soft delete, five pricing types (no forced price for inspection or quote), moderation status shown
+- [x] Portfolio photos (up to 12, public after re-encoding)
+- [x] Service areas (atomic replace RPC) and base municipality
+- [x] Availability: weekly windows with breaks (atomic replace, overlap-safe), time off in whole Nepal days with a warning for overlapping accepted bookings, pause new requests
+- [x] Profile settings; a legal-name change on a verified account revokes the identity badge and takes the profile offline until re-verified (DB trigger, audited, notified)
+- [x] Provider dashboard: setup checklist and progress, verification status, live counts
+- [x] Tests: pgTAP (15 new), unit (10 new), E2E (full 7-step journey with real uploads, hours and leave, name-change re-review)
+- [~] Cleanup of abandoned `incoming/` uploads and the retention purge (D-7): scheduled job in Phase 9
+- [~] Provider booking management (accept, reject, quote, complete): Phase 7. The sidebar links for bookings, reviews and notifications become live in Phases 5–7
 
 ## Phase 5 — Customer system
 

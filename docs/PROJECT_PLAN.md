@@ -1,7 +1,7 @@
 # SewaConnect — Project Plan
 
 > _Find trusted people. Get things done._
-> Status: **Phase 3 complete — awaiting approval to start Phase 4.**
+> Status: **Phase 4 complete — awaiting approval to start Phase 5.**
 > Last updated: 2026-11-28
 
 ## 1. Phase 0 audit findings

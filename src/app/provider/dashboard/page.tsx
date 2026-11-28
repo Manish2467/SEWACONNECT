@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { CalendarCheck, CheckCircle2, Clock, Star } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Checklist } from "@/features/provider/components/verification";
+import { completionPercent, providerChecklist } from "@/lib/domain/provider-completion";
+import { getProviderWorkspace } from "@/server/data/provider-workspace";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { verificationTone } from "@/lib/domain/status-tone";
@@ -60,6 +66,9 @@ export default async function ProviderDashboardPage() {
     count(["COMPLETED"]),
   ]);
 
+  const workspace = await getProviderWorkspace(user.id);
+  const percent = completionPercent(workspace.facts);
+  const checklist = providerChecklist(workspace.facts);
   const status = profile.data?.status ?? "ONBOARDING";
   const copy = PROVIDER_STATUS_COPY[status] ?? PROVIDER_STATUS_COPY.ONBOARDING!;
   const verification = application.data?.status;
@@ -88,6 +97,24 @@ export default async function ProviderDashboardPage() {
             </p>
           )}
       </section>
+
+      {percent < 100 && (
+        <section className="space-y-4 rounded-xl border bg-card p-5" aria-labelledby="setup-title">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="setup-title" className="text-base font-semibold">
+              Profile setup
+            </h2>
+            <span className="text-sm text-muted-foreground">{percent}% complete</span>
+          </div>
+          <Progress value={percent} aria-label={`Profile ${percent}% complete`} />
+          <Checklist items={checklist} />
+          {status !== "ACTIVE" && status !== "SUSPENDED" && (
+            <Button asChild>
+              <Link href="/provider/onboarding">Continue setup</Link>
+            </Button>
+          )}
+        </section>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Pending requests" value={pending.count ?? 0} icon={Clock} />

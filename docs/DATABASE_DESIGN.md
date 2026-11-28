@@ -343,3 +343,11 @@ covered by 102 pgTAP tests in `supabase/tests/`. Differences from the plan above
 
 Tests: `pnpm db:test` (pgTAP), `pnpm test:integration` (Auth API, REST leakage,
 concurrency, TS/DB parity), `pnpm db:lint` (Supabase advisor, zero findings).
+
+## 11. Phase 4 additions (migration `…001400_provider_self_service.sql`)
+
+- Bucket `incoming` (private, 10 MB, images and PDF, no client policies): the quarantine for direct uploads.
+- `set_provider_service_areas(int[])`: atomic replacement, 1–60 active local levels.
+- `set_provider_availability(jsonb)`: atomic replacement, at most 42 windows. Overlaps raise `SC:OVERLAPPING_HOURS`; invalid input raises `SC:VALIDATION_ERROR`.
+- `my_bookings_overlapping(start, end)`: security invoker. Returns the caller's committed bookings that overlap a proposed leave period.
+- Trigger `profiles_provider_name_rereview`: re-verification on a legal-name change (see ARCHITECTURE §18).

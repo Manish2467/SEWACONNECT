@@ -4,7 +4,7 @@ _Find trusted people. Get things done._
 
 A local services discovery, provider verification and booking marketplace for Nepal.
 
-**Status:** Phase 3 (public website) complete.
+**Status:** Phase 4 (provider system) complete.
 
 ## Planning documents
 

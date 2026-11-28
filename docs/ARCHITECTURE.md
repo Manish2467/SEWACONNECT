@@ -270,3 +270,21 @@ docs/
 - **Hidden previous pages:** Next.js 16 keeps recently visited routes mounted but hidden (Activity). Tests use role-based locators, which ignore hidden elements.
 - **Content:** long-form pages are Markdown in `src/content/<locale>/`, rendered with `react-markdown` and `rehype-sanitize`. Legal documents become admin-managed versions in Phase 6.
 - **Fonts:** the Devanagari font isn't preloaded, because it's only needed for Nepali text. This improved the category page's LCP from 4.2 s to about 3.2 s (Lighthouse mobile).
+
+## 18. Phase 4 implementation notes: uploads and provider self-service
+
+**Upload pipeline** (`src/server/storage/pipeline.ts`). App servers on Vercel accept request bodies only up to about 4.5 MB, so files never pass through server actions:
+
+1. `prepareUploadAction` authorises the provider (and checks that the application is editable or the portfolio limit), checks the declared type and size, and issues a single-use signed upload URL for `incoming/<userId>/<uuid>`. The `incoming` bucket is private and has no client policies.
+2. The browser uploads directly to Supabase Storage with that token.
+3. A `finalize…Action` downloads the quarantined bytes as the service role. It verifies that the path belongs to the user, checks the size, and sniffs the real type from magic bytes (`sniff.ts`). Images are re-encoded with `sharp` to WebP: EXIF orientation is applied and all metadata (including GPS) is dropped, and undecodable files are rejected. PDFs need a `%PDF-` header and a `%%EOF` trailer. The result goes to the final bucket (`public-media` or `verification-documents`) under an owner-scoped path. The database row is created only after that, and the quarantine object is always deleted.
+
+Database constraints tie every stored path to its owner (`providers/<id>/…`, `portfolio/<id>/…`, `<provider>/<application>/…`).
+
+**Private documents** are opened through `GET /api/files/verification-documents/[id]`, which returns a 302 to a 60-second signed URL with `Referrer-Policy: no-referrer`. The owner can open their own documents. Staff must pass `record_document_access()`, which requires `verification.review`, `documents.view` and MFA, and writes an audit entry. Everyone else gets 404.
+
+**Atomic replacements:** `set_provider_service_areas()` and `set_provider_availability()` replace whole sets in one transaction. A failed save leaves the previous schedule intact, which pgTAP verifies.
+
+**Re-review on legal-name change:** the trigger `profiles_provider_name_rereview` revokes an active IDENTITY credential, sets the provider to `ONBOARDING`, and writes an audit entry and a notification. The provider then submits a new application.
+
+**Provider workspace:** `getProviderWorkspace()` loads everything for the provider pages with the user's session (RLS). Completion and checklist logic is pure (`src/lib/domain/provider-completion.ts`) and unit tested.
