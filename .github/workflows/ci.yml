@@ -15,7 +15,9 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -24,10 +26,37 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+
+      # Static checks and unit tests (no database needed)
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm test
+
+      # Local Supabase stack (Postgres, Auth, Storage, Mailpit)
+      - run: pnpm db:start
+      - name: Export local Supabase settings
+        run: |
+          pnpm exec supabase status -o env > /tmp/sb.env
+          . /tmp/sb.env
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "::add-mask::$SECRET_KEY"
+            echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
+            echo "CRON_SECRET=$(openssl rand -hex 32)"
+            echo "IP_HASH_SALT=$(openssl rand -hex 16)"
+          } >> "$GITHUB_ENV"
+
+      # Database: lint (Supabase advisor), RLS/RPC tests, generated-types drift
+      - run: pnpm db:lint
+      - run: pnpm db:test
+      - name: Generated types are up to date
+        run: pnpm db:types && git diff --exit-code src/types/database.types.ts
+
+      - run: pnpm test:integration
+
+      # End-to-end against a production build
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e

@@ -16,8 +16,7 @@
     "pageOf": "Page {page} of {total}",
     "resultsRange": "Showing {from}–{to} of {total}",
     "toggleSidebar": "Toggle sidebar",
-    "breadcrumb": "Breadcrumb",
-    "previewBanner": "Development preview. Sign-in and live data arrive in Phase 2."
+    "breadcrumb": "Breadcrumb"
   },
   "nav": {
     "home": "Home",
@@ -186,10 +185,5 @@
     "tooLarge": "{name} is larger than {size} MB.",
     "badType": "{name} is not an accepted file type.",
     "tooMany": "You can upload up to {max} files."
-  },
-  "dashboard": {
-    "customerWelcome": "Welcome to SewaConnect",
-    "providerWelcome": "Your provider workspace",
-    "adminWelcome": "Platform overview"
   }
 }

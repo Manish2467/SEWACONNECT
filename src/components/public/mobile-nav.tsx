@@ -19,7 +19,7 @@ import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { isActivePath } from "./nav-links";
 
-export function MobileNav() {
+export function MobileNav({ account }: { account: React.ReactNode }) {
   const t = useTranslations();
   const tNav = useTranslations("nav");
   const pathname = usePathname();
@@ -59,18 +59,7 @@ export function MobileNav() {
             })}
           </ul>
         </nav>
-        <div className="grid gap-2 border-t p-4">
-          <Button asChild variant="outline" size="lg">
-            <Link href="/login" onClick={() => setOpen(false)}>
-              {t("common.login")}
-            </Link>
-          </Button>
-          <Button asChild size="lg">
-            <Link href="/register" onClick={() => setOpen(false)}>
-              {t("common.register")}
-            </Link>
-          </Button>
-        </div>
+        <div className="grid gap-2 border-t p-4">{account}</div>
       </SheetContent>
     </Sheet>
   );

@@ -249,3 +249,13 @@ docs/
 - **i18n:** `next-intl` without locale routing. Translation keys are typed from `src/messages/en.json` (`src/global.d.ts`), so a missing key fails the typecheck.
 - **Preview gating:** `assertDevPreview()` makes the dashboards and `/dev/components` return 404 in production builds. E2E tests run against `next start` and assert this. Phase 2 swaps the gate for `requireRole` / `requireStaff`.
 - **Security headers** (HSTS, nosniff, frame DENY, referrer, permissions policy, no `x-powered-by`) are set in `next.config.ts`. The nonce-based CSP comes in Phase 2 with `proxy.ts`.
+
+## 16. Phase 2 implementation notes
+
+- **Supabase keys:** the new key names are used. `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is safe for the browser. `SUPABASE_SECRET_KEY` is server-only and bypasses RLS, and only `src/server/supabase/admin.ts` reads it.
+- **Session cookies are HttpOnly.** `hardenCookieOptions()` forces `HttpOnly`, `SameSite=Lax`, and `Secure` in production. All auth work happens server-side (server actions, route handlers), so a page script can never read the session. A consequence: realtime notifications (Phase 5) need a server-mediated approach, not the browser client.
+- **Authentication flows** are server actions in `src/features/auth/actions.ts`: sign-in, sign-up for both roles, password reset, sign-out, and TOTP enrolment and verification. Email links use `token_hash` templates (`supabase/templates/`) and `/auth/callback`, so links work on a different device from the one that signed up.
+- **Proxy** (`src/proxy.ts`): request id, session refresh, coarse gating with correct status codes (signed-out → 307 to `/login?next=…`; non-staff on `/admin` → 404; wrong role → own dashboard). Redirects are built from the request's own `Host` header, because auth cookies are host-scoped.
+- **Authoritative checks** (`src/server/auth/session.ts`): `requireUser`, `requireRole`, `requireStaff({ permission })`. These verify the user with the Auth server (`getUser`), load status and roles from the database, and require AAL2 for staff.
+- **Cache Components:** guarded layouts render inside `<Suspense>`, so pages are partially prerendered (static shell plus streamed per-user content). `createSupabaseServerClient()` calls `await connection()` first, so session code never runs in a prerender or runtime-prefetch pass.
+- **Error contract:** RPCs raise `SC:<CODE>`. `fromDatabaseError()` maps it to an `AppError` with a safe message. Unknown database errors become `INTERNAL` without leaking details.

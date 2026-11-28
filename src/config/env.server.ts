@@ -8,7 +8,8 @@ import { z } from "zod";
  */
 export const serverEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  // Secret (service role) key. Bypasses RLS; used only by allowlisted server modules.
+  SUPABASE_SECRET_KEY: z.string().min(1),
   CRON_SECRET: z.string().min(32),
   RESEND_API_KEY: z.string().min(1).optional(),
   EMAIL_FROM: z.string().min(3).optional(),

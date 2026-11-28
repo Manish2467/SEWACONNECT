@@ -4,7 +4,7 @@ _Find trusted people. Get things done._
 
 A local services discovery, provider verification and booking marketplace for Nepal.
 
-**Status:** Phase 1 (design system and foundation) complete. No database or authentication yet.
+**Status:** Phase 2 (database and authentication) complete.
 
 ## Planning documents
 
@@ -23,16 +23,32 @@ Next.js (App Router) · TypeScript (strict) · Tailwind CSS · shadcn/ui · Supa
 
 ## Development
 
-Requires Node 22+ and pnpm 10.
+Requires Node 22+, pnpm 10 and Docker (for the local Supabase stack).
 
 ```bash
 pnpm install
-cp .env.example .env.local
-pnpm dev            # http://localhost:3000, component gallery at /dev/components
-pnpm check          # typecheck + lint + unit tests
-pnpm build && pnpm test:e2e   # end-to-end tests against the production build
+pnpm db:start          # local Postgres, Auth, Storage and Mailpit (emails at http://127.0.0.1:54324)
+pnpm db:reset          # apply migrations and the development seed
 ```
 
-If Playwright can't download browsers, point it at an installed Chromium with `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chrome`.
+Copy `.env.example` to `.env.local` and fill it in from `pnpm exec supabase status -o env` (`API_URL`, `PUBLISHABLE_KEY`, `SECRET_KEY`).
 
-The customer, provider, and admin dashboards are development previews and return 404 in production until authentication lands in Phase 2.
+```bash
+pnpm dev               # http://localhost:3000
+```
+
+### Tests
+
+```bash
+pnpm check             # typecheck + lint + unit tests
+pnpm db:lint           # Supabase database advisor
+pnpm db:test           # pgTAP: RLS, RPCs, integrity
+pnpm test:integration  # Auth API, data leakage, concurrency, parity (needs db:start)
+pnpm build && pnpm test:e2e   # browser tests against the production build
+```
+
+If Playwright can't download browsers, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chrome`.
+
+### Staff access
+
+There is no default admin account. See [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md).

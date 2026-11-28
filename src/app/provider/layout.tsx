@@ -1,31 +1,28 @@
 import type { Metadata } from "next";
-import { useTranslations } from "next-intl";
+import { Suspense } from "react";
+import { AccountMenu } from "@/components/dashboard/account-menu";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { DashboardSkeleton } from "@/components/dashboard/dashboard-skeleton";
+import { requireRole } from "@/server/auth/session";
 
-import { assertDevPreview } from "@/lib/dev-preview";
-
-// Private area: never indexed (docs/SECURITY.md §3.10).
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-/*
- * Phase 1: UI shell only, reachable in development builds and 404 in
- * production. Phase 2 replaces assertDevPreview() with server-side
- * authentication and role checks.
- */
 export default function ProviderLayout({ children }: LayoutProps<"/provider">) {
-  assertDevPreview();
   return (
-    <DashboardShell area="provider" banner={<PreviewBanner />}>
-      {children}
-    </DashboardShell>
+    <Suspense fallback={<DashboardSkeleton />}>
+      <ProviderShell>{children}</ProviderShell>
+    </Suspense>
   );
 }
 
-function PreviewBanner() {
-  const t = useTranslations("common");
+async function ProviderShell({ children }: { children: React.ReactNode }) {
+  const user = await requireRole("PROVIDER", "/provider/dashboard");
   return (
-    <div className="border-b bg-warning-subtle px-4 py-2 text-center text-xs font-medium text-warning-foreground">
-      {t("previewBanner")}
-    </div>
+    <DashboardShell
+      area="provider"
+      topbarEnd={<AccountMenu name={user.fullName} email={user.email} />}
+    >
+      {children}
+    </DashboardShell>
   );
 }

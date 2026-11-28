@@ -56,19 +56,10 @@ test.describe("mobile navigation", () => {
   });
 });
 
-test.describe("production guards (no auth yet, so private areas must be unreachable)", () => {
-  for (const path of [
-    "/admin",
-    "/admin/dashboard",
-    "/customer/dashboard",
-    "/provider/dashboard",
-    "/dev/components",
-  ]) {
-    test(`${path} returns 404 in production`, async ({ page }) => {
-      const res = await page.goto(path);
-      expect(res?.status()).toBe(404);
-      await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-      await expect(page.locator("body")).not.toContainText("Platform overview");
-    });
-  }
+test.describe("production-only routes", () => {
+  test("/dev/components returns 404 in production", async ({ page }) => {
+    const res = await page.goto("/dev/components");
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  });
 });

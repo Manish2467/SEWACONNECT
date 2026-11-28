@@ -39,6 +39,11 @@ const eslintConfig = defineConfig([
     files: ["tests/**", "scripts/**", "*.config.*"],
     rules: { "no-console": "off" },
   },
+  {
+    // Allowlist for the service-role client (each use must authorise first).
+    files: ["src/server/storage/**", "src/server/notifications/**", "tests/**"],
+    rules: { "no-restricted-imports": "off" },
+  },
   globalIgnores([
     ".next/**",
     "out/**",

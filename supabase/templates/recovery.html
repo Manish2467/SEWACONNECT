@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <body
+    style="
+      margin: 0;
+      padding: 24px;
+      background: #f7f9f8;
+      font-family: Helvetica, Arial, sans-serif;
+      color: #17211d;
+    "
+  >
+    <table
+      role="presentation"
+      width="100%"
+      style="
+        max-width: 480px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid #e5eae7;
+        border-radius: 12px;
+      "
+    >
+      <tr>
+        <td style="padding: 32px">
+          <p style="margin: 0 0 24px; font-weight: 600; font-size: 18px">
+            Sewa<span style="color: #176b50">Connect</span>
+          </p>
+          <h1 style="margin: 0 0 12px; font-size: 20px">Reset your SewaConnect password</h1>
+          <p style="margin: 0 0 24px; line-height: 1.6; color: #68736d">
+            We received a request to reset your password. If you didn't ask for this, you can ignore
+            this email.
+          </p>
+          <a
+            href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery"
+            style="
+              display: inline-block;
+              background: #176b50;
+              color: #ffffff;
+              text-decoration: none;
+              padding: 12px 20px;
+              border-radius: 8px;
+              font-weight: 600;
+            "
+            >Reset password</a
+          >
+          <p style="margin: 24px 0 0; font-size: 12px; line-height: 1.6; color: #68736d">
+            This link expires in 1 hour. SewaConnect will never ask for your password by email or
+            phone.
+          </p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

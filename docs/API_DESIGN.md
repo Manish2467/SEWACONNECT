@@ -175,3 +175,34 @@ documents.view        (separate from verification.review so it can be restricted
 ```
 
 Default mapping: **MODERATOR** gets dashboard.read, customers.read, providers.read, bookings.read, reviews.manage, complaints.manage, and services.manage. **ADMIN** gets everything except admins.manage and settings.manage. **SUPER_ADMIN** gets everything.
+
+## 8. Phase 2 implementation notes
+
+**Authentication** uses Server Actions (`src/features/auth/actions.ts`), not JSON endpoints:
+
+| Action                                         | Notes                                                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `signInAction`                                 | Rate limited per IP and email. Gives the same error for an unknown email and a wrong password. Honours a validated `next` path. |
+| `signUpCustomerAction`, `signUpProviderAction` | Rate limited per IP. Always redirect to `/verify-email`, so they don't reveal whether an account exists.                        |
+| `requestPasswordResetAction`                   | Always returns success (no enumeration).                                                                                        |
+| `updatePasswordAction`                         | Requires the recovery session. Signs out other sessions.                                                                        |
+| `startTotpEnrolmentAction`, `verifyTotpAction` | Staff only. Verification is rate limited.                                                                                       |
+| `signOutAction`                                |                                                                                                                                 |
+
+**Route handlers added:**
+
+| Method | Path                         | Notes                                                                                          |
+| ------ | ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| GET    | `/auth/callback`             | Exchanges `token_hash` or `code`, sets cookies, and returns a relative `303` to the right area |
+| GET    | `/api/locations?districtId=` | Public reference data, cached (`s-maxage=3600`)                                                |
+
+**RPCs available to signed-in users** (enforced in SQL; see `DATABASE_DESIGN.md §6`):
+`my_roles`, `my_permissions`, `start_verification_application`,
+`register_verification_document`, `remove_verification_document`,
+`submit_verification_application`, `admin_start_verification_review`,
+`admin_request_verification_information`, `admin_decide_verification`,
+`record_document_access`, `admin_set_account_status`, `admin_set_role`,
+`admin_update_setting`, `create_booking_request`, `booking_transition`,
+`propose_booking_quote`, `respond_booking_quote`, `post_booking_message`.
+
+The JSON endpoints in §3–§5 are built with their features (Phases 3–6) on top of these RPCs.

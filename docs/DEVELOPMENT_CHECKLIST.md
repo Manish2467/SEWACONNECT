@@ -35,20 +35,25 @@ UI · backend works · data persists · authorisation enforced (server and datab
 
 ## Phase 2 — Database and authentication
 
-- [ ] `supabase init`, local stack running
-- [ ] Migrations in the order of DATABASE_DESIGN §9
-- [ ] Helper functions (`has_role`, `has_permission`, `is_active_user`), `set_updated_at`, append-only triggers
-- [ ] RLS policies for every table; storage buckets and policies
-- [ ] Booking tables, exclusion constraint, and the `booking_transitions` reference
-- [ ] Core RPCs (booking, verification, roles, settings) and audit writes
-- [ ] Custom access token hook (roles claim)
-- [ ] Seed: provinces, districts, sample local levels, categories, demo data (`is_demo`)
-- [ ] Generated types committed; CI drift check
-- [ ] Auth flows: register (customer or provider), login, verify email, forgot and reset, logout, callback
-- [ ] `requireUser`, `requireRole`, `requirePermission`, `requireAal2` helpers
-- [ ] Staff MFA enrolment and challenge pages
-- [ ] `bootstrap:super-admin` script and docs
-- [ ] pgTAP: RLS isolation (S4, S5, S6, S9, S11, S12) **passing**
+- [x] `supabase init`; local stack runs (`pnpm db:start`); hardened `config.jsonc` (email confirmation, 10-character passwords, TOTP, claims hook, no auto-exposed tables)
+- [x] 12 migrations (extensions, enums, locations, identity, catalogue, providers and verification, admin and notifications, bookings, reviews, complaints and finance, auth hooks, RPCs, RLS and grants, storage)
+- [x] Helpers (`has_role`, `has_permission` with AAL2, `is_active_user`, `is_staff`), `set_updated_at`, append-only triggers, typed `SC:` errors
+- [x] RLS on every table, deny-by-default grants, column-level update grants; storage buckets and policies
+- [x] Booking tables, exclusion constraint, `booking_transitions` reference, `booking_private_details`
+- [x] Core RPCs: booking create and transition, quotes, messages; verification start, document, submit, review, request info, decide; document access; account status; roles; settings. All write audit records.
+- [x] Custom access token hook (`app_roles`, `account_status` claims)
+- [x] Seed (development only): sample local levels and wards, 8 demo providers (no passwords), services, availability, demo bookings and reviews
+- [x] Generated types committed; CI drift check
+- [x] Auth flows: customer and provider registration, email confirmation (`token_hash` templates), login, logout, forgot and reset password, account-status page
+- [x] `requireUser`, `requireRole`, `requireStaff({ permission })` helpers; proxy gating with correct status codes
+- [x] Staff MFA enrolment and challenge (`/admin/mfa`), staff login (`/admin/login`)
+- [x] `bootstrap:super-admin` script and `docs/BOOTSTRAP.md`
+- [x] pgTAP: 102 tests including S3, S4, S5, S6, S8, S9, S11, S12 and the storage tests, **all passing**
+- [x] Integration: 28 tests (Auth API S6, REST leakage S7, concurrent accept S10, TS/DB parity), **all passing**
+- [x] E2E: registration (both roles), confirmation, login, reset, role redirects, `/admin` 404 for non-staff, suspension, staff MFA, **all passing**
+- [~] Full national local-level dataset (753): needs a verified source (R2); only a development sample is seeded
+- [~] Global session revocation on suspension, invitations UI: Phase 6 (the database already blocks suspended users)
+- [~] Identity-field change triggers re-review: Phase 4 (profile settings)
 
 ## Phase 3 — Public website
 

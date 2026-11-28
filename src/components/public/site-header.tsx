@@ -1,12 +1,10 @@
-import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import { Suspense } from "react";
 import { Logo } from "@/components/shared/logo";
-import { DesktopNavLinks } from "./nav-links";
+import { DesktopAccount, DesktopSignedOut, MobileAccount, MobileSignedOut } from "./header-actions";
 import { MobileNav } from "./mobile-nav";
+import { DesktopNavLinks } from "./nav-links";
 
 export function SiteHeader() {
-  const t = useTranslations("common");
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <nav
@@ -16,13 +14,16 @@ export function SiteHeader() {
         <Logo />
         <DesktopNavLinks />
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" className="hidden sm:inline-flex">
-            <Link href="/login">{t("login")}</Link>
-          </Button>
-          <Button asChild className="hidden sm:inline-flex">
-            <Link href="/register">{t("register")}</Link>
-          </Button>
-          <MobileNav />
+          <Suspense fallback={<DesktopSignedOut />}>
+            <DesktopAccount />
+          </Suspense>
+          <MobileNav
+            account={
+              <Suspense fallback={<MobileSignedOut />}>
+                <MobileAccount />
+              </Suspense>
+            }
+          />
         </div>
       </nav>
     </header>

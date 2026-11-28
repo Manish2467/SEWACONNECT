@@ -25,6 +25,12 @@ export function navGroupsFor(
     .filter((group) => group.items.length > 0);
 }
 
+export const homeHref: Record<DashboardArea, string> = {
+  customer: "/customer/dashboard",
+  provider: "/provider/dashboard",
+  admin: "/admin/dashboard",
+};
+
 export const notificationsHref: Record<DashboardArea, string> = {
   customer: "/customer/notifications",
   provider: "/provider/notifications",
