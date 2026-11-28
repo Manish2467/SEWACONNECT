@@ -74,11 +74,11 @@ Rules:
 
 ## 3. Supabase clients
 
-| Client | Where | Key | RLS |
-|---|---|---|---|
-| `createBrowserClient` | Client components (realtime notifications only) | anon | enforced |
-| `createServerClient` (cookies) | Server Components, Actions, Route Handlers | anon + user JWT | enforced as the user |
-| `createAdminClient` | Allowlisted server modules | service role | **bypassed**, so the caller must authorise |
+| Client                         | Where                                           | Key             | RLS                                        |
+| ------------------------------ | ----------------------------------------------- | --------------- | ------------------------------------------ |
+| `createBrowserClient`          | Client components (realtime notifications only) | anon            | enforced                                   |
+| `createServerClient` (cookies) | Server Components, Actions, Route Handlers      | anon + user JWT | enforced as the user                       |
+| `createAdminClient`            | Allowlisted server modules                      | service role    | **bypassed**, so the caller must authorise |
 
 Authenticated user identity on the server always comes from `supabase.auth.getUser()` (or `getClaims()` with signature verification), **never** from `getSession()` alone. Cookie data isn't trusted without verification.
 
@@ -87,42 +87,42 @@ Authenticated user identity on the server always comes from `supabase.auth.getUs
 - **Identity:** Supabase Auth (email and password, email confirmation, password reset). Staff use TOTP MFA (AAL2), pending decision D-2.
 - **Roles:** the `user_roles` table (`CUSTOMER`, `PROVIDER`, `MODERATOR`, `ADMIN`, `SUPER_ADMIN`). Users can't write this table.
 - **Permissions:** `admin_permissions` and `admin_role_permissions` (for example `verification.review`). The SQL function `public.has_permission(perm text)` is the single source of truth, used by RLS policies, RPCs, and the server `requirePermission()` helper.
-- **JWT claims:** a Supabase *Custom Access Token Hook* adds `app_roles` to the JWT for cheap routing decisions in `proxy.ts`. Claims are a **hint only**, refreshed at most every token lifetime. Every protected page, action, and RPC re-checks against the database.
+- **JWT claims:** a Supabase _Custom Access Token Hook_ adds `app_roles` to the JWT for cheap routing decisions in `proxy.ts`. Claims are a **hint only**, refreshed at most every token lifetime. Every protected page, action, and RPC re-checks against the database.
 - **Account status:** `profiles.status` (`ACTIVE`, `SUSPENDED`, `PENDING_DELETION`, `DELETED`). `is_active_user()` is required by every write policy and RPC, so suspension takes effect immediately even with a still-valid JWT. Suspension also calls `auth.admin.signOut(user, 'global')` to revoke refresh tokens.
 
 ### Route gating
 
-| Path | `proxy.ts` (coarse) | Layout (authoritative) |
-|---|---|---|
-| public | session refresh only | — |
-| `/customer/*` | must be signed in | `requireRole('CUSTOMER')` and active |
-| `/provider/*` | must be signed in | `requireRole('PROVIDER')` and active; onboarding redirect if the profile is incomplete |
-| `/admin/*` | must be signed in with a staff claim | `requireStaff()` plus AAL2, then `requirePermission()` per page. Non-staff users get a **404** so the panel's existence isn't revealed. |
+| Path          | `proxy.ts` (coarse)                  | Layout (authoritative)                                                                                                                  |
+| ------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| public        | session refresh only                 | —                                                                                                                                       |
+| `/customer/*` | must be signed in                    | `requireRole('CUSTOMER')` and active                                                                                                    |
+| `/provider/*` | must be signed in                    | `requireRole('PROVIDER')` and active; onboarding redirect if the profile is incomplete                                                  |
+| `/admin/*`    | must be signed in with a staff claim | `requireStaff()` plus AAL2, then `requirePermission()` per page. Non-staff users get a **404** so the panel's existence isn't revealed. |
 
 Next.js 16 renamed `middleware.ts` to `proxy.ts`. I'll confirm the exact convention against the installed version during Phase 1.
 
 ## 5. Domain services
 
-| Service | Responsibility |
-|---|---|
-| `AuthService` | Sign up (customer or provider), sign in, reset, MFA enrolment, sign out |
-| `UserService` | Profiles, account status, deletion requests |
-| `CustomerService` | Customer profile and addresses |
-| `ProviderService` | Provider profile, slug, public projection, profile completion |
-| `VerificationService` | Applications, documents, submit, admin decisions (wraps RPCs), signed URL issuance |
-| `CategoryService` | Category CRUD, ordering, visibility |
-| `LocationService` | Hierarchy lookups, alias search |
-| `SearchService` | Provider search (full text plus filters, keyset or offset pagination) |
-| `BookingService` | Create request, transition (wraps `booking_transition` RPC), quotes, reschedules |
-| `AvailabilityService` | Weekly schedule, breaks, unavailable dates, slot validation |
-| `ReviewService` | Eligibility, create, report, moderate |
-| `ComplaintService` | Create, assign, message, status changes |
-| `NotificationService` | In-app reads and mark-read; outbox producer helpers; delivery worker |
-| `PaymentService` | Payment and refund records (no gateway in the pilot) |
-| `AdminService` | Staff invitations, roles, permissions |
-| `AnalyticsService` | Dashboard counts, time series, reports, CSV |
-| `AuditLogService` | Read and query audit logs. Writes happen inside RPCs, or through `audit()` for server-only actions such as document views. |
-| `StorageService` | Upload validation (size, MIME, magic bytes, re-encode), signed URLs |
+| Service               | Responsibility                                                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `AuthService`         | Sign up (customer or provider), sign in, reset, MFA enrolment, sign out                                                    |
+| `UserService`         | Profiles, account status, deletion requests                                                                                |
+| `CustomerService`     | Customer profile and addresses                                                                                             |
+| `ProviderService`     | Provider profile, slug, public projection, profile completion                                                              |
+| `VerificationService` | Applications, documents, submit, admin decisions (wraps RPCs), signed URL issuance                                         |
+| `CategoryService`     | Category CRUD, ordering, visibility                                                                                        |
+| `LocationService`     | Hierarchy lookups, alias search                                                                                            |
+| `SearchService`       | Provider search (full text plus filters, keyset or offset pagination)                                                      |
+| `BookingService`      | Create request, transition (wraps `booking_transition` RPC), quotes, reschedules                                           |
+| `AvailabilityService` | Weekly schedule, breaks, unavailable dates, slot validation                                                                |
+| `ReviewService`       | Eligibility, create, report, moderate                                                                                      |
+| `ComplaintService`    | Create, assign, message, status changes                                                                                    |
+| `NotificationService` | In-app reads and mark-read; outbox producer helpers; delivery worker                                                       |
+| `PaymentService`      | Payment and refund records (no gateway in the pilot)                                                                       |
+| `AdminService`        | Staff invitations, roles, permissions                                                                                      |
+| `AnalyticsService`    | Dashboard counts, time series, reports, CSV                                                                                |
+| `AuditLogService`     | Read and query audit logs. Writes happen inside RPCs, or through `audit()` for server-only actions such as document views. |
+| `StorageService`      | Upload validation (size, MIME, magic bytes, re-encode), signed URLs                                                        |
 
 ## 6. Booking state machine
 
@@ -176,12 +176,12 @@ Clarification requests and quotes don't change status. They are `booking_message
 
 ## 10. Storage
 
-| Bucket | Public | Contents | Path |
-|---|---|---|---|
-| `verification-documents` | no | ID, certificates | `{provider_id}/{application_id}/{uuid}.{ext}` |
-| `booking-attachments` | no | customer problem photos | `{booking_id}/{uuid}.{ext}` |
-| `complaint-attachments` | no | evidence | `{complaint_id}/{uuid}.{ext}` |
-| `public-media` | yes | avatars, approved portfolio, category images | `{kind}/{owner_id}/{uuid}.webp` |
+| Bucket                   | Public | Contents                                     | Path                                          |
+| ------------------------ | ------ | -------------------------------------------- | --------------------------------------------- |
+| `verification-documents` | no     | ID, certificates                             | `{provider_id}/{application_id}/{uuid}.{ext}` |
+| `booking-attachments`    | no     | customer problem photos                      | `{booking_id}/{uuid}.{ext}`                   |
+| `complaint-attachments`  | no     | evidence                                     | `{complaint_id}/{uuid}.{ext}`                 |
+| `public-media`           | yes    | avatars, approved portfolio, category images | `{kind}/{owner_id}/{uuid}.webp`               |
 
 Uploads go through the server. The server validates size and magic bytes and re-encodes images with `sharp` (EXIF and GPS stripped). PDFs are allowed only for certificates and aren't re-encoded. Private files are never linked directly. Access goes through `GET /api/files/[id]`, which checks the permission, writes an audit entry for documents, and redirects to a signed URL that expires in 60 seconds.
 
@@ -228,15 +228,24 @@ docs/
 
 ## 14. Architecture decision records (summary)
 
-| ADR | Decision | Reason |
-|---|---|---|
+| ADR | Decision                                                                   | Reason                                                                                 |
+| --- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | 001 | Critical mutations as Postgres RPCs (`SECURITY DEFINER`, `search_path=''`) | Atomicity, locking, and audit in one transaction. Can't be bypassed by another client. |
-| 002 | RLS on every table, deny by default | Defence in depth if a server check is missed |
-| 003 | Roles in a table, JWT claims only as a hint | Prevent escalation through `user_metadata` and allow instant revocation |
-| 004 | Exclusion constraint for double booking | Correctness guaranteed by the database, not application timing |
-| 005 | Outbox for notifications | Reliable delivery; email failure doesn't roll back bookings |
-| 006 | Server Actions for UI mutations, Route Handlers for the JSON API | Built-in origin checks for actions; a stable API for future mobile clients |
-| 007 | Append-only audit and history tables enforced by trigger | Even the service role can't update or delete them |
-| 008 | Server-side upload pipeline with re-encoding | Removes EXIF GPS and polyglot payloads |
-| 009 | `tstzrange` plus a stored timezone | Correct Nepal local-time display and range math |
-| 010 | Generated DB types (`supabase gen types`) committed | Type-safe DAL; CI fails on drift |
+| 002 | RLS on every table, deny by default                                        | Defence in depth if a server check is missed                                           |
+| 003 | Roles in a table, JWT claims only as a hint                                | Prevent escalation through `user_metadata` and allow instant revocation                |
+| 004 | Exclusion constraint for double booking                                    | Correctness guaranteed by the database, not application timing                         |
+| 005 | Outbox for notifications                                                   | Reliable delivery; email failure doesn't roll back bookings                            |
+| 006 | Server Actions for UI mutations, Route Handlers for the JSON API           | Built-in origin checks for actions; a stable API for future mobile clients             |
+| 007 | Append-only audit and history tables enforced by trigger                   | Even the service role can't update or delete them                                      |
+| 008 | Server-side upload pipeline with re-encoding                               | Removes EXIF GPS and polyglot payloads                                                 |
+| 009 | `tstzrange` plus a stored timezone                                         | Correct Nepal local-time display and range math                                        |
+| 010 | Generated DB types (`supabase gen types`) committed                        | Type-safe DAL; CI fails on drift                                                       |
+
+## 15. Phase 1 implementation notes
+
+- **Next.js 16.4 with Cache Components** (`cacheComponents: true`). Components are prerendered by default. Anything that reads request data (cookies, headers, the current time) must be inside `<Suspense>` or a `"use cache"` function. Example: `currentYear()` in `src/lib/time.ts`. Phase 2 auth checks in layouts must follow this rule.
+- **Tailwind v4** is compiled by the `@tailwindcss/turbopack` loader (no PostCSS config). Tokens live in `src/app/globals.css`. Components use token utilities only (`bg-primary`, `text-muted-foreground`, `bg-success-subtle`, …).
+- **shadcn/ui** uses the `radix-nova` style. Components live in `src/components/ui` and are owned code, edited where needed (larger touch targets, light-only toaster). The class merger is shadcn's official `cn` package, re-exported from `@/lib/utils`.
+- **i18n:** `next-intl` without locale routing. Translation keys are typed from `src/messages/en.json` (`src/global.d.ts`), so a missing key fails the typecheck.
+- **Preview gating:** `assertDevPreview()` makes the dashboards and `/dev/components` return 404 in production builds. E2E tests run against `next start` and assert this. Phase 2 swaps the gate for `requireRole` / `requireStaff`.
+- **Security headers** (HSTS, nosniff, frame DENY, referrer, permissions policy, no `x-powered-by`) are set in `next.config.ts`. The nonce-based CSP comes in Phase 2 with `proxy.ts`.

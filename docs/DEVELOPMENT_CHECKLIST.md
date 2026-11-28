@@ -3,30 +3,38 @@
 Legend: `[ ]` todo · `[x]` done · `[~]` partial / deferred with reason.
 
 ## Definition of done (per feature)
+
 UI · backend works · data persists · authorisation enforced (server and database) · Zod validation · loading, empty, and error states · mobile layout checked at 360 px · tests written and **executed** · docs updated · typecheck and lint clean.
 
 ## Phase 0 — Audit and planning
+
 - [x] Inspect repository (empty, greenfield)
 - [x] Confirm toolchain (Node 22, pnpm 10, Docker, psql)
 - [x] PROJECT_PLAN.md · ARCHITECTURE.md · DATABASE_DESIGN.md · API_DESIGN.md · SECURITY.md · DEVELOPMENT_CHECKLIST.md
-- [ ] **Owner approval of the plan and decisions D-1 to D-10**
+- [x] Owner approval of the plan and decisions D-1 to D-10 (defaults accepted 2026-11-28)
 
 ## Phase 1 — Design system and foundation
-- [ ] `create-next-app` (TypeScript strict, App Router, `src/`, Tailwind v4, ESLint), pnpm
-- [ ] `tsconfig` strictness: `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`
-- [ ] Prettier and Tailwind plugin, lint rules (no-restricted-imports for the admin client, no-console, no dangerouslySetInnerHTML)
-- [ ] `src/config/env.ts` Zod env validation and `.env.example`
-- [ ] Design tokens in `globals.css` `@theme` (colours from the brand palette, radii, shadows, spacing, typography scale)
-- [ ] Fonts: Geist and Noto Sans Devanagari via `next/font`
-- [ ] shadcn/ui init and components: button, input, textarea, select, combobox, checkbox, radio, switch, label, form, card, badge, dialog, alert-dialog, sheet, dropdown, tabs, table, pagination, skeleton, sonner, tooltip, avatar, breadcrumb, sidebar, calendar, popover, separator, progress, chart
-- [ ] Shared: `EmptyState`, `ErrorState`, `PageHeader`, `DataTable` (server-paginated), `FilterBar`, `StatusBadge`, `VerificationBadge`, `ConfirmDialog`, `Stepper`, `FileDropzone`
-- [ ] Layouts: public (header, mobile nav, footer), customer, provider, admin (sidebar with 17 items, topbar, breadcrumbs)
-- [ ] `next-intl` setup (en)
-- [ ] Vitest, RTL, and Playwright configured; first smoke tests
-- [ ] GitHub Actions CI: install, typecheck, lint, unit, build
-- [ ] `/dev/components` gallery (dev only, excluded in production)
+
+- [x] `create-next-app` (Next 16.4, TypeScript strict, App Router, `src/`, Tailwind v4, ESLint, Cache Components), pnpm
+- [x] `tsconfig` strictness: `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`
+- [~] `exactOptionalPropertyTypes`: not enabled, because generated shadcn/ui components don't type-check under it. Revisit after Phase 2.
+- [x] Prettier and Tailwind plugin, lint rules (no-restricted-imports for the admin client, no-console, `react/no-danger`, no-explicit-any)
+- [x] `src/config/env.ts` (public) and `env.server.ts` (server-only, lazy) Zod validation, plus `.env.example`
+- [x] Design tokens in `globals.css` (brand palette, intent colours with subtle variants, radii, shadows, `container-page`)
+- [x] Fonts: Geist, Geist Mono, and Noto Sans Devanagari via `next/font`
+- [x] shadcn/ui (radix-nova) components: button, input, textarea, select, checkbox, radio-group, switch, label, field, input-group, card, badge, dialog, alert-dialog, sheet, dropdown-menu, tabs, table, pagination, skeleton, sonner, tooltip, avatar, breadcrumb, sidebar, calendar, popover, separator, progress, chart, command, scroll-area, alert. Control heights raised to 40px for touch.
+- [x] Shared: `Logo`, `EmptyState`, `ErrorState`, `PageHeader`, `DataTable`, `PaginationNav` (link-based), `StatusBadge` and tone map, `VerificationBadges` (scoped, with disclaimer), `ConfirmDialog` (with required reason), `Stepper`, `FileDropzone`, skeletons, `StatCard`
+- [~] `FilterBar`: deferred to Phase 3, where real filters exist
+- [x] Layouts: public (header, mobile sheet nav, footer, skip link), customer, provider, admin (17-module sidebar filtered by permission, top bar, breadcrumbs, notification link)
+- [x] Dashboard areas gated by `assertDevPreview()`, so they return 404 in production until Phase 2 auth replaces the gate
+- [x] `next-intl` (en, typed keys, Asia/Kathmandu time zone)
+- [x] Vitest, RTL, and Playwright configured (desktop and Pixel 7 projects, run against the production build)
+- [x] GitHub Actions CI: install, typecheck, lint, format, unit, build, E2E
+- [x] `/dev/components` gallery (404 in production)
+- [~] Admin top-bar global search and account menu: need the backend (Phases 2 and 6)
 
 ## Phase 2 — Database and authentication
+
 - [ ] `supabase init`, local stack running
 - [ ] Migrations in the order of DATABASE_DESIGN §9
 - [ ] Helper functions (`has_role`, `has_permission`, `is_active_user`), `set_updated_at`, append-only triggers
@@ -43,6 +51,7 @@ UI · backend works · data persists · authorisation enforced (server and datab
 - [ ] pgTAP: RLS isolation (S4, S5, S6, S9, S11, S12) **passing**
 
 ## Phase 3 — Public website
+
 - [ ] Home (hero search, categories, featured, how it works, why, locations, recent, become a provider, FAQ, footer)
 - [ ] `/services`, `/services/[slug]` (filters and sorts in the URL)
 - [ ] `/search` (database-side filtering and pagination, loading, empty, and error states)
@@ -52,6 +61,7 @@ UI · backend works · data persists · authorisation enforced (server and datab
 - [ ] Lighthouse mobile checks
 
 ## Phase 4 — Provider system
+
 - [ ] Provider registration
 - [ ] 7-step onboarding with save-draft and progress
 - [ ] Verification application, document upload pipeline, submit, respond to info requests, status view
@@ -62,6 +72,7 @@ UI · backend works · data persists · authorisation enforced (server and datab
 - [ ] Integration tests
 
 ## Phase 5 — Customer system
+
 - [ ] Customer dashboard
 - [ ] Booking request form (validation, no past dates, "this is a request" notice, attachments) and confirmation page
 - [ ] Bookings list (tabs) and detail (timeline, quotes, messages, actions)
@@ -73,6 +84,7 @@ UI · backend works · data persists · authorisation enforced (server and datab
 - [ ] Integration tests
 
 ## Phase 6 — Admin panel
+
 - [ ] Dashboard: 13 stat cards and 6 charts from real queries
 - [ ] Customers · Providers · Verifications (document viewer, per-credential review, decisions)
 - [ ] Categories (CRUD, reorder, image, subcategories) · Services moderation
@@ -82,6 +94,7 @@ UI · backend works · data persists · authorisation enforced (server and datab
 - [ ] Authorisation matrix test (every route × every role)
 
 ## Phase 7 — Booking engine and notifications
+
 - [ ] Transition service UI wiring for every action
 - [ ] Availability re-validation on accept and reschedule
 - [ ] Concurrency test S10 **passing**
@@ -90,6 +103,7 @@ UI · backend works · data persists · authorisation enforced (server and datab
 - [ ] Unit tests: transitions table parity (SQL ↔ TS), availability, review eligibility, pricing
 
 ## Phase 8 — Testing and security
+
 - [ ] Full E2E: customer, provider, and admin journeys (from the brief)
 - [ ] Security tests S1–S18
 - [ ] Mobile viewport E2E (Pixel 7, iPhone 14)
@@ -98,6 +112,7 @@ UI · backend works · data persists · authorisation enforced (server and datab
 - [ ] Fix all critical and high findings
 
 ## Phase 9 — Deployment
+
 - [ ] DEPLOYMENT.md · PRODUCTION_CHECKLIST.md · BACKUP_AND_RECOVERY.md
 - [ ] Supabase production project (region closest to Nepal, e.g. ap-south-1), PITR
 - [ ] Vercel project, env vars, cron, domain, HTTPS
@@ -106,6 +121,7 @@ UI · backend works · data persists · authorisation enforced (server and datab
 - [ ] **Explicit production configuration review with owner**
 
 ## Phase 10 — Pilot launch
+
 - [ ] Provider onboarding playbook and verification SOP for staff
 - [ ] Complaint SOP
 - [ ] Analytics (privacy-respecting) and feedback channel

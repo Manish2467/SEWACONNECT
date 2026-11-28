@@ -120,7 +120,7 @@ Users may update only `full_name, display_name, phone, avatar_path, local_level_
 
 **staff_invitations**: `email citext`, `role`, `invited_by`, `token_hash` (SHA-256; the raw token appears only in the email), `expires_at`, `accepted_at`, `revoked_at`.
 
-**businesses** *(reserved, not built in the pilot)*.
+**businesses** _(reserved, not built in the pilot)_.
 
 ### 4.2 Locations
 
@@ -175,25 +175,27 @@ UQ partial: at most **one** non-terminal application per provider (`where status
 ### 4.6 Booking
 
 **bookings**
-| column | notes |
-|---|---|
-| `id uuid` | PK |
-| `reference text` UQ | `SC-YYMMDD-XXXXX` (5 Crockford base32 chars, retried on collision) |
-| `customer_id` FK, `provider_id` FK, `provider_service_id` FK, `category_id` FK | |
-| `status booking_status` | changed **only** by `booking_transition()` |
-| `description`, `problem_details`, `special_instructions` | length CKs |
-| `local_level_id` FK, `ward`, `address_line`, `landmark` | snapshot at request time |
-| `contact_phone` | revealed to the provider only after ACCEPTED (enforced in the `booking_for_provider` view) |
-| `requested_slot tstzrange` | CK `lower(requested_slot) > created_at` (no past slots) and duration ≤ 12 h |
-| `timezone text default 'Asia/Kathmandu'` | |
-| `estimated_quote_id`, `agreed_quote_id` FK `booking_quotes` | |
-| `cancellation_reason`, `cancelled_by booking_actor`, `rejection_reason` | |
-| `completed_at`, `completion_confirmed_by` | |
-| `version int` | optimistic concurrency for UI |
+
+| column                                                                         | notes                                                                                      |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `id uuid`                                                                      | PK                                                                                         |
+| `reference text` UQ                                                            | `SC-YYMMDD-XXXXX` (5 Crockford base32 chars, retried on collision)                         |
+| `customer_id` FK, `provider_id` FK, `provider_service_id` FK, `category_id` FK |                                                                                            |
+| `status booking_status`                                                        | changed **only** by `booking_transition()`                                                 |
+| `description`, `problem_details`, `special_instructions`                       | length CKs                                                                                 |
+| `local_level_id` FK, `ward`, `address_line`, `landmark`                        | snapshot at request time                                                                   |
+| `contact_phone`                                                                | revealed to the provider only after ACCEPTED (enforced in the `booking_for_provider` view) |
+| `requested_slot tstzrange`                                                     | CK `lower(requested_slot) > created_at` (no past slots) and duration ≤ 12 h                |
+| `timezone text default 'Asia/Kathmandu'`                                       |                                                                                            |
+| `estimated_quote_id`, `agreed_quote_id` FK `booking_quotes`                    |                                                                                            |
+| `cancellation_reason`, `cancelled_by booking_actor`, `rejection_reason`        |                                                                                            |
+| `completed_at`, `completion_confirmed_by`                                      |                                                                                            |
+| `version int`                                                                  | optimistic concurrency for UI                                                              |
 
 Indexes: (customer_id, created_at desc), (provider_id, status, lower(requested_slot)), (status, created_at), reference.
 
 **Double-booking guard** (see §5):
+
 ```sql
 alter table bookings add constraint bookings_no_overlap
   exclude using gist (provider_id with =, requested_slot with &&)
@@ -246,33 +248,33 @@ Insert is allowed only through `create_review()`, which checks `booking.status =
 
 ## 5. Concurrency and integrity
 
-| Concern | Mechanism |
-|---|---|
+| Concern                                            | Mechanism                                                                                                                                                                                                                                                                                                                    |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Two providers or customers accepting the same slot | The `bookings_no_overlap` exclusion constraint. `booking_transition('ACCEPT')` first takes `SELECT … FROM provider_profiles WHERE id = $1 FOR UPDATE` (serialises accepts per provider), re-checks weekly availability and unavailable periods, then updates. A constraint violation (`23P01`) is mapped to `SLOT_CONFLICT`. |
-| Duplicate review | `reviews.booking_id` UNIQUE |
-| Duplicate verification application | Partial unique index on open applications |
-| Lost update on a booking edit | `version` column check in the RPC |
-| Over-refund | Row lock on payment plus a sum check |
-| History tampering | Append-only triggers on the † tables, with `REVOKE UPDATE, DELETE` from all roles |
-| Rating aggregates | Trigger on `reviews` insert or moderation change recomputes `provider_profiles.rating_avg/count`, counting only `ACTIVE` reviews |
+| Duplicate review                                   | `reviews.booking_id` UNIQUE                                                                                                                                                                                                                                                                                                  |
+| Duplicate verification application                 | Partial unique index on open applications                                                                                                                                                                                                                                                                                    |
+| Lost update on a booking edit                      | `version` column check in the RPC                                                                                                                                                                                                                                                                                            |
+| Over-refund                                        | Row lock on payment plus a sum check                                                                                                                                                                                                                                                                                         |
+| History tampering                                  | Append-only triggers on the † tables, with `REVOKE UPDATE, DELETE` from all roles                                                                                                                                                                                                                                            |
+| Rating aggregates                                  | Trigger on `reviews` insert or moderation change recomputes `provider_profiles.rating_avg/count`, counting only `ACTIVE` reviews                                                                                                                                                                                             |
 
 ## 6. Key RPCs (all `SECURITY DEFINER`, `set search_path = ''`, `p_request_id text` parameter)
 
-| Function | Caller | Does |
-|---|---|---|
-| `has_role(role)`, `has_permission(key)`, `is_staff()`, `is_active_user()` | RLS and RPCs | Helpers (STABLE) |
-| `create_booking_request(...)` | customer | Checks provider ACTIVE and approved, service active, area coverage, future slot within availability, and no unavailable period. Inserts booking and history, notifies both parties. |
-| `booking_transition(booking_id, action, payload jsonb)` | customer, provider, staff | Single entry point for every status change. Checks the actor against `booking_transitions`, ownership, and required reasons; writes history, outbox, and audit (if staff). |
-| `propose_quote`, `respond_reschedule`, `post_booking_message` | parties | Sub-workflows |
-| `submit_verification(application_id)` | provider | Checks completeness (ID document, photo, address) → SUBMITTED; sets provider status to PENDING_VERIFICATION |
-| `admin_start_review`, `admin_decide_verification(app_id, decision, reason, credential_results jsonb)` | `verification.review` | Status change, credential reviews, `provider_credentials` writes, provider status, history, audit, notification |
-| `create_review`, `moderate_review`, `report_review` | | |
-| `create_complaint`, `complaint_update(...)` | | |
-| `admin_set_account_status(user_id, status, reason)` | `customers.manage` / `providers.manage` | Plus server-side global sign-out |
-| `admin_set_role(user_id, role, grant bool, reason)` | `admins.manage` (SUPER_ADMIN) | Can't modify own roles; can't remove the last SUPER_ADMIN |
-| `admin_update_setting(key, value, reason)` | `settings.manage` | |
-| `record_document_access(document_id)` | server, after authorisation | Audit row |
-| `claim_outbox_batch(n)` | service role only | `FOR UPDATE SKIP LOCKED` |
+| Function                                                                                              | Caller                                  | Does                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `has_role(role)`, `has_permission(key)`, `is_staff()`, `is_active_user()`                             | RLS and RPCs                            | Helpers (STABLE)                                                                                                                                                                    |
+| `create_booking_request(...)`                                                                         | customer                                | Checks provider ACTIVE and approved, service active, area coverage, future slot within availability, and no unavailable period. Inserts booking and history, notifies both parties. |
+| `booking_transition(booking_id, action, payload jsonb)`                                               | customer, provider, staff               | Single entry point for every status change. Checks the actor against `booking_transitions`, ownership, and required reasons; writes history, outbox, and audit (if staff).          |
+| `propose_quote`, `respond_reschedule`, `post_booking_message`                                         | parties                                 | Sub-workflows                                                                                                                                                                       |
+| `submit_verification(application_id)`                                                                 | provider                                | Checks completeness (ID document, photo, address) → SUBMITTED; sets provider status to PENDING_VERIFICATION                                                                         |
+| `admin_start_review`, `admin_decide_verification(app_id, decision, reason, credential_results jsonb)` | `verification.review`                   | Status change, credential reviews, `provider_credentials` writes, provider status, history, audit, notification                                                                     |
+| `create_review`, `moderate_review`, `report_review`                                                   |                                         |                                                                                                                                                                                     |
+| `create_complaint`, `complaint_update(...)`                                                           |                                         |                                                                                                                                                                                     |
+| `admin_set_account_status(user_id, status, reason)`                                                   | `customers.manage` / `providers.manage` | Plus server-side global sign-out                                                                                                                                                    |
+| `admin_set_role(user_id, role, grant bool, reason)`                                                   | `admins.manage` (SUPER_ADMIN)           | Can't modify own roles; can't remove the last SUPER_ADMIN                                                                                                                           |
+| `admin_update_setting(key, value, reason)`                                                            | `settings.manage`                       |                                                                                                                                                                                     |
+| `record_document_access(document_id)`                                                                 | server, after authorisation             | Audit row                                                                                                                                                                           |
+| `claim_outbox_batch(n)`                                                                               | service role only                       | `FOR UPDATE SKIP LOCKED`                                                                                                                                                            |
 
 `EXECUTE` is revoked from `public` and `anon` on every RPC and granted explicitly to `authenticated` (or `service_role`) per function.
 
@@ -280,26 +282,26 @@ Insert is allowed only through `create_review()`, which checks `booking.status =
 
 Deny by default (RLS enabled, no policy means no access). The table shows key policies; "staff(p)" means `has_permission(p)`.
 
-| Table | SELECT | INSERT / UPDATE / DELETE |
-|---|---|---|
-| profiles | self; staff(customers.read/providers.read) | update self (whitelisted columns); no insert or delete |
-| user_roles | self; staff(admins.manage) | none (RPC only) |
-| provinces/districts/local_levels/wards/aliases | everyone | staff(settings.manage) or locations via RPC |
-| service_categories | everyone where active; staff all | staff(categories.manage) |
-| provider_profiles | public: through `public_provider_profiles` view (ACTIVE only, safe columns); self; staff | update self (safe columns; identity fields trigger re-review); status via RPC only |
-| provider_services, service_areas, service_media | public via view when provider ACTIVE and service active and not hidden; owner; staff | owner (not moderation columns); staff(services.manage) |
-| provider_credentials | public via view; owner; staff | none (RPC only) |
-| verification_* | owner; staff(verification.review) | owner insert or update while DRAFT or ADDITIONAL_INFORMATION_REQUIRED; status via RPC |
-| bookings | customer own; provider own (`booking_for_provider` view hides phone until accepted); staff(bookings.read) | none direct; RPC only |
-| booking_* children | parties of the booking; staff | via RPC |
-| reviews | public where ACTIVE (via view, no customer surname beyond initial); parties; staff(reviews.manage) | RPC only |
-| complaints | reporter, the party complained against (limited view), assignee; staff(complaints.manage) | RPC only |
-| complaint_messages | parties where visibility = PARTIES; staff all | RPC only |
-| notifications | self | update self (`read_at` only) |
-| notification_outbox | none (service role) | none |
-| payments/refunds | payer and provider of the booking; staff(payments.read) | RPC with staff(payments.manage) |
-| admin_audit_logs | staff(audit_logs.read) | none (RPC and trigger only) |
-| platform_settings | public subset via `public_settings` view; staff(settings.manage) | RPC only |
+| Table                                           | SELECT                                                                                                    | INSERT / UPDATE / DELETE                                                              |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| profiles                                        | self; staff(customers.read/providers.read)                                                                | update self (whitelisted columns); no insert or delete                                |
+| user_roles                                      | self; staff(admins.manage)                                                                                | none (RPC only)                                                                       |
+| provinces/districts/local_levels/wards/aliases  | everyone                                                                                                  | staff(settings.manage) or locations via RPC                                           |
+| service_categories                              | everyone where active; staff all                                                                          | staff(categories.manage)                                                              |
+| provider_profiles                               | public: through `public_provider_profiles` view (ACTIVE only, safe columns); self; staff                  | update self (safe columns; identity fields trigger re-review); status via RPC only    |
+| provider_services, service_areas, service_media | public via view when provider ACTIVE and service active and not hidden; owner; staff                      | owner (not moderation columns); staff(services.manage)                                |
+| provider_credentials                            | public via view; owner; staff                                                                             | none (RPC only)                                                                       |
+| verification_*                                  | owner; staff(verification.review)                                                                         | owner insert or update while DRAFT or ADDITIONAL_INFORMATION_REQUIRED; status via RPC |
+| bookings                                        | customer own; provider own (`booking_for_provider` view hides phone until accepted); staff(bookings.read) | none direct; RPC only                                                                 |
+| booking_* children                              | parties of the booking; staff                                                                             | via RPC                                                                               |
+| reviews                                         | public where ACTIVE (via view, no customer surname beyond initial); parties; staff(reviews.manage)        | RPC only                                                                              |
+| complaints                                      | reporter, the party complained against (limited view), assignee; staff(complaints.manage)                 | RPC only                                                                              |
+| complaint_messages                              | parties where visibility = PARTIES; staff all                                                             | RPC only                                                                              |
+| notifications                                   | self                                                                                                      | update self (`read_at` only)                                                          |
+| notification_outbox                             | none (service role)                                                                                       | none                                                                                  |
+| payments/refunds                                | payer and provider of the booking; staff(payments.read)                                                   | RPC with staff(payments.manage)                                                       |
+| admin_audit_logs                                | staff(audit_logs.read)                                                                                    | none (RPC and trigger only)                                                           |
+| platform_settings                               | public subset via `public_settings` view; staff(settings.manage)                                          | RPC only                                                                              |
 
 ### Storage policies
 

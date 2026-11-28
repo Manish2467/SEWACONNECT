@@ -1,0 +1,195 @@
+{
+  "common": {
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "login": "Log in",
+    "register": "Sign up",
+    "getStarted": "Get started",
+    "search": "Search",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {total}",
+    "resultsRange": "Showing {from}–{to} of {total}",
+    "toggleSidebar": "Toggle sidebar",
+    "breadcrumb": "Breadcrumb",
+    "previewBanner": "Development preview. Sign-in and live data arrive in Phase 2."
+  },
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "findProfessionals": "Find Professionals",
+    "howItWorks": "How It Works",
+    "becomeProvider": "Become a Provider",
+    "providerGuidelines": "Provider guidelines",
+    "customerGuidelines": "Customer guidelines",
+    "about": "About",
+    "contact": "Contact",
+    "faq": "FAQ",
+    "terms": "Terms and conditions",
+    "privacy": "Privacy policy",
+    "dashboard": "Dashboard",
+    "myBookings": "My bookings",
+    "complaints": "Complaints",
+    "notifications": "Notifications",
+    "profile": "Profile",
+    "bookingRequests": "Booking requests",
+    "myServices": "My services",
+    "availability": "Availability",
+    "verification": "Verification",
+    "reviews": "Reviews",
+    "settings": "Settings",
+    "customers": "Customers",
+    "providers": "Service Providers",
+    "verifications": "Verification Requests",
+    "categories": "Service Categories",
+    "bookings": "Bookings",
+    "locations": "Locations",
+    "payments": "Payments",
+    "promotions": "Promotions",
+    "reports": "Reports",
+    "adminUsers": "Admin Users and Roles",
+    "auditLogs": "Audit Logs",
+    "footer": {
+      "discover": "Discover",
+      "providers": "For professionals",
+      "company": "Company",
+      "legal": "Legal"
+    },
+    "admin": {
+      "groups": {
+        "overview": "Overview",
+        "people": "People",
+        "catalogue": "Catalogue",
+        "operations": "Operations",
+        "growth": "Growth",
+        "system": "System"
+      }
+    }
+  },
+  "areas": {
+    "customer": "Customer",
+    "provider": "Provider",
+    "admin": "Admin"
+  },
+  "footer": {
+    "blurb": "A local services marketplace for Nepal. Providers are reviewed manually before they can accept bookings.",
+    "rights": "© {year} SewaConnect. All rights reserved.",
+    "verificationNote": "Verification badges describe the specific checks we performed. They are not a guarantee of safety or workmanship."
+  },
+  "home": {
+    "heroEyebrow": "Serving all 7 provinces of Nepal",
+    "heroTitle": "Find Trusted Professionals Near You.",
+    "heroSubtitle": "From home repairs to everyday services, discover verified local professionals across Nepal.",
+    "searchServiceLabel": "What do you need?",
+    "searchServicePlaceholder": "Electrician, plumber, cleaning…",
+    "searchLocationLabel": "Where?",
+    "searchLocationPlaceholder": "District or municipality",
+    "searchButton": "Search",
+    "becomeProviderCta": "Offer your services",
+    "howTitle": "How it works",
+    "howSubtitle": "Three simple steps. No booking is confirmed until the professional accepts it.",
+    "step1Title": "Find a service",
+    "step1Body": "Search by service, professional or location anywhere in Nepal.",
+    "step2Title": "Choose a professional",
+    "step2Body": "Compare profiles, see exactly which checks were completed, and read reviews from completed jobs.",
+    "step3Title": "Request a booking",
+    "step3Body": "Send a request with your preferred time. The professional accepts, declines or suggests another time.",
+    "whyTitle": "Why SewaConnect",
+    "whySubtitle": "Built around transparency, not promises we can't keep.",
+    "why1Title": "Manual provider verification",
+    "why1Body": "Our team reviews identity and supporting documents before a provider can take bookings.",
+    "why2Title": "Transparent information",
+    "why2Body": "Each badge states what was checked and when, so you know exactly what it means.",
+    "why3Title": "Reviews from real bookings",
+    "why3Body": "Only customers with a completed booking can leave a review.",
+    "why4Title": "Easy booking requests",
+    "why4Body": "Describe the job, add photos and pick a time window that works for you.",
+    "why5Title": "Local discovery",
+    "why5Body": "Find professionals who serve your district and municipality.",
+    "why6Title": "Complaint support",
+    "why6Body": "If something goes wrong, raise a complaint and our team will review it.",
+    "providerCtaTitle": "Are you a skilled professional?",
+    "providerCtaBody": "Create a free profile, complete verification and start receiving booking requests from customers near you.",
+    "providerCtaButton": "Become a provider"
+  },
+  "status": {
+    "booking": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "RESCHEDULE_REQUESTED": "Reschedule requested",
+      "IN_PROGRESS": "In progress",
+      "COMPLETION_PENDING": "Awaiting confirmation",
+      "COMPLETED": "Completed",
+      "REJECTED": "Declined",
+      "CANCELLED": "Cancelled",
+      "DISPUTED": "Disputed"
+    },
+    "verification": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Submitted",
+      "UNDER_REVIEW": "Under review",
+      "ADDITIONAL_INFORMATION_REQUIRED": "Information required",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired"
+    },
+    "complaint": {
+      "OPEN": "Open",
+      "UNDER_REVIEW": "Under review",
+      "WAITING_FOR_RESPONSE": "Waiting for response",
+      "RESOLVED": "Resolved",
+      "CLOSED": "Closed"
+    },
+    "payment": {
+      "PENDING": "Pending",
+      "SUCCESS": "Successful",
+      "FAILED": "Failed",
+      "REFUNDED": "Refunded",
+      "PARTIALLY_REFUNDED": "Partially refunded"
+    },
+    "account": {
+      "ACTIVE": "Active",
+      "SUSPENDED": "Suspended",
+      "PENDING_DELETION": "Deletion requested",
+      "DELETED": "Deleted"
+    }
+  },
+  "verificationBadge": {
+    "listLabel": "Verification checks",
+    "IDENTITY": "Identity document reviewed",
+    "QUALIFICATION": "Qualification reviewed",
+    "ADDRESS": "Address reviewed",
+    "REFERENCE": "Reference checked",
+    "OTHER": "Credential reviewed",
+    "reviewedOn": "Reviewed by SewaConnect on {date}",
+    "notVerified": "Not yet verified",
+    "disclaimer": "This badge confirms the specific check listed. It is not a guarantee of safety, licensing or quality of work."
+  },
+  "states": {
+    "errorTitle": "Something went wrong",
+    "errorBody": "We couldn't load this content. Please try again.",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you're looking for doesn't exist or has moved.",
+    "backHome": "Back to home",
+    "reference": "Reference: {id}"
+  },
+  "upload": {
+    "dropzoneTitle": "Drag files here or browse",
+    "dropzoneHint": "{types} up to {size} MB each. Maximum {max} files.",
+    "browse": "Browse files",
+    "remove": "Remove {name}",
+    "tooLarge": "{name} is larger than {size} MB.",
+    "badType": "{name} is not an accepted file type.",
+    "tooMany": "You can upload up to {max} files."
+  },
+  "dashboard": {
+    "customerWelcome": "Welcome to SewaConnect",
+    "providerWelcome": "Your provider workspace",
+    "adminWelcome": "Platform overview"
+  }
+}
